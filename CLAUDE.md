@@ -2,4 +2,4 @@
 
 ## Workflow
 
-For every change, get it ready to ship: commit it and push it to the working branch.
+For every change, ship it.
