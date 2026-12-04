@@ -62,7 +62,7 @@ body {
 
 .site-nav {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 20px 24px 0;
 }
 
