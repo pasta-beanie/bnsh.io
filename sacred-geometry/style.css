@@ -81,7 +81,7 @@ h1 em { font-style: normal; color: #8f8f8f; }
 
 .intro { margin: 0; color: #aaa; font-size: .85rem; line-height: 1.6; }
 
-.hint { margin: 16px 0 0; color: #666; font-size: .75rem; }
+.hint { margin: 16px 0 0; color: #888; font-size: .75rem; }
 
 @media (max-width: 720px) {
   nav { padding: 16px; }

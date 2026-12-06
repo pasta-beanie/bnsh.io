@@ -174,8 +174,8 @@ input[type="range"] { width: 100%; accent-color: #f3f3f3; }
 .readout strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 .readout figure { grid-column: 1 / -1; margin: 6px 0 0; }
 #spread-plot { display: block; width: 100%; height: 72px; }
-.readout figcaption { margin-top: 6px; color: #666; font-size: .7rem; line-height: 1.5; }
-.readout .hint { grid-column: 1 / -1; color: #666; }
+.readout figcaption { margin-top: 6px; color: #888; font-size: .75rem; line-height: 1.5; }
+.readout .hint { grid-column: 1 / -1; color: #888; }
 
 @media (max-width: 720px) {
   nav { padding: 16px; }
