@@ -7,6 +7,7 @@
     <meta name="description" content="An interactive Lorenz attractor: change the initial conditions and watch nearby trajectories diverge." />
     <title>The Lorenz Attractor · bnsh.io</title>
     <link rel="stylesheet" href="/src/pager.css" />
+    <link rel="stylesheet" href="/src/casestudy.css" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://bnsh.io/lorenz/" />
@@ -122,7 +123,8 @@
         </figure>
         <p class="hint">Drag to rotate · scroll to zoom</p>
       </section>
-      <nav class="pager" aria-label="More experiments"><a href="../generational-divide/" rel="prev">← The Generational Divide</a><a class="pager-all" href="../">All projects</a><a href="../chaotic-characters/" rel="next">Chaotic Characters →</a></nav>
+      <details class="case-study"><summary>About this project</summary><dl><dt>What</dt><dd>An interactive Lorenz attractor. Launch up to 16 trajectories a hair apart, change σ, ρ and β, and watch them fall onto the same butterfly and then tear away from each other.</dd><dt>Why</dt><dd>Sensitive dependence on initial conditions is easy to state and hard to feel. Making it something you can poke turns the idea into an experience.</dd><dt>How</dt><dd>Each trajectory is integrated with a fourth-order Runge–Kutta solver and drawn through a small hand-rolled 3D projection you can rotate and zoom. A live plot tracks the distance between trajectories on a log scale, where a straight climb means exponential divergence.</dd><dt>Built with</dt><dd>JavaScript and Canvas 2D, with no libraries.</dd></dl></details>
+<nav class="pager" aria-label="More experiments"><a href="../generational-divide/" rel="prev">← The Generational Divide</a><a class="pager-all" href="../">All projects</a><a href="../chaotic-characters/" rel="next">Chaotic Characters →</a></nav>
     </aside>
 
     <script type="module" src="./main.js"></script>

@@ -1,0 +1,33 @@
+/* "About this project" case-study panel. Neutral so it sits in every page's palette. */
+details.case-study {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  font-size: .85rem;
+  line-height: 1.6;
+  text-align: left;
+}
+.case-study summary {
+  cursor: pointer;
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .7;
+  list-style: none;
+}
+.case-study summary::-webkit-details-marker { display: none; }
+.case-study summary::after { content: " +"; }
+.case-study[open] summary::after { content: " −"; }
+.case-study summary:hover, .case-study summary:focus-visible { opacity: 1; }
+.case-study dl { margin: 16px 0 0; max-width: 68ch; }
+.case-study dt {
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .55;
+  margin: 0 0 4px;
+}
+.case-study dd { margin: 0 0 16px; opacity: .88; }
+.case-study dd:last-child { margin-bottom: 0; }
+.case-study a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+details.case-study-standalone { max-width: 1100px; margin: 64px auto 0; padding: 16px 24px 0; }

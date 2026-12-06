@@ -97,3 +97,6 @@ h1 em { font-style: normal; color: #8f8f8f; }
   h1 { font-size: 1.6rem; }
   .intro { font-size: .8rem; }
 }
+
+/* Keep the caption on screen when "About this project" is open */
+#caption { max-height: calc(100vh - 104px); overflow-y: auto; }
