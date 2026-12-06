@@ -7,6 +7,7 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 | Path | Project |
 | --- | --- |
 | `/` | Homepage, with a drifting Lorenz attractor in the background |
+| `/about/` | About: bio, current work and links |
 | `/clock/` | Celestial Clock: sun, moon, seasons and planetary cycles on one live dial |
 | `/generational-divide/` | The Generational Divide: a data atlas of global youth opportunity |
 | `/lorenz/` | The Lorenz Attractor: adjust the initial conditions and watch the trajectories diverge |
