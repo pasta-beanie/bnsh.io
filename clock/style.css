@@ -1282,3 +1282,6 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Readable contrast for the location dialog hints */
+dialog .or, dialog .hint { color: rgba(233, 228, 216, 0.6); }

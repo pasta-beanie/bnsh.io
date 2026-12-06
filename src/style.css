@@ -69,7 +69,7 @@ h1 em { font-style: normal; color: #929292; }
 footer {
   border-top: 1px solid #303030;
   padding: 35px 0;
-  color: #777;
+  color: #8c8c8c;
   font-size: .8rem;
 }
 
@@ -99,7 +99,7 @@ h1 em { font-style: normal; color: inherit; }
 .work { padding: 0 0 80px; }
 
 .work ul { list-style: none; margin: 0; padding: 0; max-width: 640px; }
-.work li { padding: 11px 0; color: #777; font-size: .9rem; line-height: 1.5; }
+.work li { padding: 11px 0; color: #8c8c8c; font-size: .9rem; line-height: 1.5; }
 .work li a, .work li span { color: #ddd; font-size: 1.05rem; }
 .work li a { text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
 .work li a:hover { text-decoration-color: #ddd; }
@@ -113,16 +113,16 @@ footer { border: 0; padding: 0 0 40px; }
 
 .byline { color: #8a8a8a; font-size: .8rem !important; letter-spacing: .04em; margin: 0 0 22px !important; }
 
-.work h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #777; margin: 0 0 12px; }
+.work h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #8c8c8c; margin: 0 0 12px; }
 
-footer a { color: #999; }
+footer a { color: #aaa; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 3px; }
 footer a:hover { color: #ddd; }
 
 /* About page */
 .about { max-width: 640px; padding: 8vh 0 80px; }
 .about h1 { margin-bottom: 28px; }
 .about p { color: #bbb; line-height: 1.75; font-size: .98rem; margin: 0 0 18px; }
-.about h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #777; margin: 48px 0 14px; }
+.about h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #8c8c8c; margin: 48px 0 14px; }
 .about ul { list-style: none; margin: 0; padding: 0; }
 .about li { padding: 7px 0; color: #888; font-size: .92rem; line-height: 1.55; }
 .about li strong { color: #ddd; font-weight: 500; }
@@ -134,8 +134,8 @@ footer a:hover { color: #ddd; }
 .card { padding: 22px 22px 18px; border: 1px solid #262626; border-radius: 10px; background: rgba(12, 12, 12, .72); backdrop-filter: blur(4px); }
 .card h3 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 500; color: #eee; }
 .card p { margin: 0 0 12px; color: #a5a5a5; font-size: .88rem; line-height: 1.6; }
-.card .card-tag { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #707070; margin-bottom: 8px; }
-.card .card-stack { color: #808080; font-size: .8rem; }
+.card .card-tag { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #8c8c8c; margin-bottom: 8px; }
+.card .card-stack { color: #8c8c8c; font-size: .8rem; }
 .card .card-links { margin: 0; font-size: .85rem; }
 .card .card-links a { color: #ddd; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
 .card .card-links a:hover { text-decoration-color: #ddd; }
