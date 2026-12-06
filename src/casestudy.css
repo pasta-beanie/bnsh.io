@@ -21,7 +21,7 @@ details.case-study {
 .case-study summary:hover, .case-study summary:focus-visible { opacity: 1; }
 .case-study dl { margin: 16px 0 0; max-width: 68ch; }
 .case-study dt {
-  font-size: .68rem;
+  font-size: .75rem;
   letter-spacing: .14em;
   text-transform: uppercase;
   opacity: .55;

@@ -84,7 +84,7 @@ button.primary { background: #f3f3f3; color: #000; border-color: #f3f3f3; }
 .eyebrow {
   margin: 0;
   color: #888;
-  font-size: .68rem;
+  font-size: .75rem;
   letter-spacing: .2em;
 }
 
@@ -134,7 +134,7 @@ fieldset {
 legend {
   padding: 0 0 10px;
   color: #888;
-  font-size: .68rem;
+  font-size: .75rem;
   letter-spacing: .2em;
   text-transform: uppercase;
 }
@@ -170,7 +170,7 @@ input[type="range"] { width: 100%; accent-color: #f3f3f3; }
 }
 
 .readout p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.readout span { color: #888; font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; }
+.readout span { color: #888; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; }
 .readout strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 .readout figure { grid-column: 1 / -1; margin: 6px 0 0; }
 #spread-plot { display: block; width: 100%; height: 72px; }
