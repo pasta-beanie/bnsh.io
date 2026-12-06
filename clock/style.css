@@ -4,8 +4,9 @@
   --bg: #06080e;
   --bg-glow: #111a2c;
   --ink: #e9e4d8;
-  --ink-dim: rgba(233, 228, 216, 0.58);
-  --ink-faint: rgba(233, 228, 216, 0.26);
+  --ink-dim: rgba(233, 228, 216, 0.7);
+  --ink-soft: rgba(233, 228, 216, 0.56); /* quietest text that still reads (about 4.9:1) */
+  --ink-faint: rgba(233, 228, 216, 0.26); /* lines and ticks only, never text */
   --ink-ghost: rgba(233, 228, 216, 0.1);
   --amber: #f4b860;
   --amber-bright: #ffd58f;
@@ -69,7 +70,7 @@ body {
 .site-nav a {
   color: var(--ink-dim);
   font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-decoration: none;
 }
 
@@ -162,7 +163,7 @@ h1 {
 }
 
 .numeral {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 15px;
   font-weight: 300;
 }
@@ -179,7 +180,7 @@ h1 {
   stroke: var(--ink-dim);
 }
 .civil-numeral {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 13px;
   letter-spacing: 0.05em;
 }
@@ -200,7 +201,7 @@ h1 {
 }
 
 .event-name {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -291,7 +292,7 @@ h1 {
 }
 
 .readout-label {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 12px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -315,9 +316,9 @@ h1 {
 }
 
 .readout-zone {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 13px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.03em;
 }
 
 .readout-status {
@@ -361,8 +362,8 @@ h1 {
 }
 
 .facts dt {
-  color: var(--ink-faint);
-  font-size: 0.66rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -400,14 +401,14 @@ h1 {
 
 .place .sep {
   margin: 0 6px;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 
 .legend {
   margin-top: 18px !important;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 button {
@@ -468,7 +469,7 @@ dialog h2 {
 
 dialog .or {
   margin: 4px 0 0;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -481,11 +482,11 @@ dialog label {
   gap: 6px;
   font-size: 0.8rem;
   color: var(--ink-dim);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
 }
 
 dialog .hint {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.72rem;
 }
 
@@ -505,6 +506,10 @@ dialog input:focus,
 dialog select:focus {
   outline: none;
   border-color: var(--amber);
+}
+
+dialog input::placeholder {
+  color: var(--ink-soft);
 }
 
 dialog .message {
@@ -548,7 +553,7 @@ body {
 
 .plate-number {
   margin: 0;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-family: var(--font-display);
   font-size: 0.8rem;
   letter-spacing: 0.3em;
@@ -564,7 +569,8 @@ body {
 }
 
 .caption {
-  margin: 0;
+  margin: 0 auto;
+  max-width: 64ch;
   color: var(--ink-dim);
   font-size: 0.85rem;
   line-height: 1.6;
@@ -572,8 +578,8 @@ body {
 
 .plate h3 {
   margin: 0 0 10px;
-  color: var(--ink-faint);
-  font-size: 0.66rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -637,9 +643,9 @@ body {
   stroke-width: 1.5;
 }
 .cc-label {
-  fill: var(--ink-faint);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  fill: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.03em;
   dominant-baseline: central;
 }
 .cc-correction {
@@ -665,8 +671,8 @@ body {
   dominant-baseline: central;
 }
 .cc-phase-label {
-  fill: var(--ink-faint);
-  font-size: 10px;
+  fill: var(--ink-soft);
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -682,9 +688,9 @@ body {
 }
 .cc-period {
   margin: 0 0 8px;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
 }
 .cycle-card dl {
   display: grid;
@@ -693,9 +699,9 @@ body {
   margin: 0;
 }
 .cycle-card dt {
-  color: var(--ink-faint);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .cycle-card dd {
@@ -719,9 +725,9 @@ body {
 }
 .al-figures figcaption {
   margin-top: 6px;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
 }
 .al-svg {
   width: 100%;
@@ -746,8 +752,8 @@ body {
 }
 .al-gamma-label,
 .al-degree {
-  fill: var(--ink-faint);
-  font-size: 10px;
+  fill: var(--ink-soft);
+  font-size: 12px;
   dominant-baseline: central;
 }
 .al-sun {
@@ -758,8 +764,8 @@ body {
 }
 .al-body-label {
   fill: var(--cc);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  letter-spacing: 0.03em;
   dominant-baseline: central;
 }
 .al-ring {
@@ -791,7 +797,7 @@ body {
 }
 .al-elong-label {
   fill: var(--silver-dim);
-  font-size: 10px;
+  font-size: 12px;
   dominant-baseline: central;
 }
 
@@ -820,7 +826,7 @@ body {
   white-space: nowrap;
 }
 .al-list li.none {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 .al-season {
   margin: 0;
@@ -874,7 +880,7 @@ body {
   stroke: var(--ink-faint);
 }
 .rc-label {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 12px;
   dominant-baseline: central;
 }
@@ -967,9 +973,9 @@ body {
   font-size: 0.8rem;
 }
 .rc-table th {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-weight: 400;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: left;
@@ -978,7 +984,7 @@ body {
 .rc-table td {
   padding: 6px 10px 6px 0;
   border-top: 1px solid var(--ink-ghost);
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 .rc-table tr.visible td {
@@ -1012,13 +1018,13 @@ body {
 }
 .timebar button {
   padding: 6px 12px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .tb-status {
   min-width: 72px;
   text-align: center;
-  color: var(--ink-faint);
-  font-size: 0.66rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -1094,11 +1100,11 @@ body {
 .epigraph {
   margin: 8px 0 -24px;
   text-align: center;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.9rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   line-height: 2;
 }
 .epigraph .glyph {
@@ -1161,7 +1167,7 @@ body {
   stroke: rgba(244, 184, 96, 0.22);
 }
 .hour-glyph {
-  fill: var(--ink-faint);
+  fill: var(--ink-soft);
   font-size: 15px;
   text-anchor: middle;
   dominant-baseline: central;
@@ -1237,7 +1243,7 @@ body {
 }
 .portrait > h3,
 .portrait > .caption {
-  max-width: 680px;
+  max-width: 64ch;
   margin-left: auto;
   margin-right: auto;
   text-align: center;
@@ -1257,9 +1263,9 @@ body {
 }
 .portrait-figures figcaption {
   margin-top: 6px;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
 }
 .tp-canvas {
   width: 100%;
@@ -1283,5 +1289,3 @@ body {
   }
 }
 
-/* Readable contrast for the location dialog hints */
-dialog .or, dialog .hint { color: rgba(233, 228, 216, 0.6); }
