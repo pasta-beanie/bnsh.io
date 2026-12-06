@@ -48,13 +48,50 @@
         </ul>
       </section>
 
+      <section id="selected" class="work selected">
+        <h2>Selected work</h2>
+        <div class="cards">
+          <article class="card">
+            <p class="card-tag">Generative music · Cybernetics</p>
+            <h3>sonic-bin</h3>
+            <p>A population of sound organisms that evolves on its own. Four play together as one ambient soundscape (drone, pad, texture and accents) while a Raspberry Pi breeds new ones around the clock, a listening model judges every offspring, and listener votes train a taste model that steers what survives. It drives live TouchDesigner visuals over OSC.</p>
+            <p class="card-stack">Python · OSC · Raspberry Pi · TouchDesigner</p>
+            <p class="card-links"><a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></p>
+          </article>
+          <article class="card">
+            <p class="card-tag">Generative systems · Neural data</p>
+            <h3>Neural Physarum</h3>
+            <p>Half a million slime-mould agents on the GPU whose behaviour is modulated in real time by neural activity, from a synthetic driver or recorded brain-organoid spikes (DANDI 001603). A closed feedback loop lets the swarm push back on its input, and the activity log is sonified for the finished piece.</p>
+            <p class="card-stack">Python · Taichi (GPU) · OSC · TouchDesigner</p>
+            <p class="card-links"><a href="https://github.com/pasta-beanie/neural_physarum">Code ↗</a></p>
+          </article>
+          <article class="card">
+            <p class="card-tag">Audio analysis · Open-source tool</p>
+            <h3>Cochlea</h3>
+            <p>A real-time audio analysis toolkit for TouchDesigner. It splits incoming sound into spectral, tonal, rhythmic and loudness signals, so visuals can respond to the structure of sound rather than only its volume.</p>
+            <p class="card-stack">TouchDesigner · MIT licence</p>
+            <p class="card-links"><a href="https://github.com/pasta-beanie/td-cochlea">Code ↗</a></p>
+          </article>
+          <article class="card">
+            <p class="card-tag">Neuroscience · Reproducible analysis</p>
+            <h3>Propofol sedation EEG</h3>
+            <p>A band-power analysis of open EEG data (OpenNeuro ds005620) comparing wakefulness with light propofol sedation, and testing whether the changes are neural or muscle artefact. The hypothesis is stated before the results, and every figure regenerates from the raw recordings with one command.</p>
+            <p class="card-stack">Python · MNE · NumPy · SciPy</p>
+            <p class="card-links"><a href="https://github.com/pasta-beanie/propofol-eeg">Code ↗</a></p>
+          </article>
+          <article class="card">
+            <p class="card-tag">Audiovisual art</p>
+            <h3>@bnsh_av</h3>
+            <p>Generative audiovisual pieces built in TouchDesigner and GLSL, where sound and image come from the same system.</p>
+            <p class="card-stack">TouchDesigner · GLSL</p>
+            <p class="card-links"><a href="https://www.instagram.com/bnsh_av/">Instagram ↗</a> · <a href="https://www.youtube.com/@bnsh_av">YouTube ↗</a></p>
+          </article>
+        </div>
+      </section>
+
       <section id="code" class="work">
-        <h2>Code</h2>
+        <h2>More code</h2>
         <ul>
-          <li><a href="https://github.com/pasta-beanie/sonic-bin">sonic-bin</a> — a self-regulating algorithmic music instrument in pure Python</li>
-          <li><a href="https://github.com/pasta-beanie/td-cochlea">td-cochlea</a> — an open-source, real-time audio analysis toolkit for TouchDesigner</li>
-          <li><a href="https://github.com/pasta-beanie/neural_physarum">neural_physarum</a> — a GPU slime-mould simulation steered by neural signals, with OSC out to TouchDesigner</li>
-          <li><a href="https://github.com/pasta-beanie/propofol-eeg">propofol-eeg</a> — a reproducible EEG band-power analysis of wakefulness versus propofol sedation</li>
           <li><a href="https://github.com/pasta-beanie/eegsim">eegsim</a> — a synthetic 32-channel EEG stream over OSC, for TouchDesigner or any OSC client</li>
           <li><a href="https://github.com/pasta-beanie/sonify">sonify</a> — a bubble sort you can see and hear</li>
           <li><a href="https://github.com/pasta-beanie/p5vibe">p5vibe</a> — a Flask editor for writing, saving and previewing p5.js sketches</li>

@@ -128,3 +128,15 @@ footer a:hover { color: #ddd; }
 .about li strong { color: #ddd; font-weight: 500; }
 .about a { color: #ddd; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
 .about a:hover { text-decoration-color: #ddd; }
+
+/* Selected work cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; max-width: 980px; }
+.card { padding: 22px 22px 18px; border: 1px solid #262626; border-radius: 10px; background: rgba(12, 12, 12, .72); backdrop-filter: blur(4px); }
+.card h3 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 500; color: #eee; }
+.card p { margin: 0 0 12px; color: #a5a5a5; font-size: .88rem; line-height: 1.6; }
+.card .card-tag { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #707070; margin-bottom: 8px; }
+.card .card-stack { color: #808080; font-size: .8rem; }
+.card .card-links { margin: 0; font-size: .85rem; }
+.card .card-links a { color: #ddd; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
+.card .card-links a:hover { text-decoration-color: #ddd; }
+.selected { padding-bottom: 64px; }
