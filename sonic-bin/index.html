@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="sonic-bin radio: an evolving population of sound organisms, bred around the clock on a Raspberry Pi. Listen, vote, write notes and kick them out." />
+    <title>sonic-bin radio · bnsh.io</title>
+    <link rel="stylesheet" href="/src/pager.css" />
+    <link rel="stylesheet" href="/src/casestudy.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://bnsh.io/sonic-bin/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="bnsh.io" />
+    <meta property="og:title" content="sonic-bin radio · bnsh.io" />
+    <meta property="og:description" content="An evolving population of sound organisms, bred around the clock on a Raspberry Pi. Listen, vote, write notes and kick them out." />
+    <meta property="og:url" content="https://bnsh.io/sonic-bin/" />
+    <meta property="og:image" content="https://bnsh.io/og/sonic-bin.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <nav class="top">
+      <a class="brand" href="../"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
+      <div class="nav-actions">
+        <a class="nav-contact" href="mailto:benj.chiasson@gmail.com">Contact</a>
+      </div>
+    </nav>
+
+    <aside id="panel">
+      <header>
+        <p class="eyebrow">06 / GENERATIVE MUSIC</p>
+        <h1>sonic-bin <em>radio</em></h1>
+        <p class="intro">
+          A population of sound organisms that evolves on its own. A Raspberry Pi breeds new ones
+          around the clock; every few minutes four of them play together here, one each on the
+          drone, the pad, the texture and the accents. Your votes go straight into the Pi's
+          breeding.
+        </p>
+      </header>
+
+      <section class="player" aria-label="Player">
+        <button id="play" type="button" class="primary" disabled>Tune in</button>
+        <div class="now">
+          <p id="on-air" aria-live="polite">Finding the Pi…</p>
+          <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+        </div>
+        <label class="volume">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" /></label>
+      </section>
+
+      <section id="parts" class="parts" aria-label="The four organisms playing now" hidden></section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section class="nursery" aria-label="The nursery">
+        <h2>The nursery</h2>
+        <dl>
+          <div><dt>Breeding</dt><dd id="n-state">—</dd></div>
+          <div><dt>Living</dt><dd id="n-living">—</dd></div>
+          <div><dt>Born so far</dt><dd id="n-births">—</dd></div>
+          <div><dt>Listener votes</dt><dd id="n-votes">—</dd></div>
+          <div><dt>Kicks</dt><dd id="n-kicks">—</dd></div>
+          <div><dt>Notes</dt><dd id="n-notes">—</dd></div>
+        </dl>
+      </section>
+
+      <details class="case-study"><summary>About this project</summary><dl><dt>What</dt><dd>sonic-bin is a cybernetic music experiment. Each organism is a genome that plays all four parts of an ambient piece. Four play together, in one key and one room, and the population evolves: a Raspberry Pi breeds offspring around the clock, a listening model judges every newborn, and votes teach a taste model that steers what survives.</dd><dt>Your part</dt><dd><strong>+</strong> and <strong>−</strong> are a vote each, counted by the Pi's breeder within a second. <strong>Kick</strong> is a strong down-vote; only I can retire an organism for good. Notes come to me, privately: I read them when I decide where sonic-bin goes next. One vote or kick per organism each.</dd><dt>How</dt><dd>The Pi renders each four offline (90 seconds after the parts have all come in) and this page plays them one after another with a crossfade. Nothing here is a recording of a person playing: every sound is synthesised by the organisms' genes.</dd><dt>Built with</dt><dd>Python and NumPy on a Raspberry Pi 5, a Cloudflare tunnel, and Web Audio here, with no libraries. <a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></dd></dl></details>
+      <nav class="pager" aria-label="More experiments"><a href="../sacred-geometry/" rel="prev">← Flower, Star &amp; Cube</a><a class="pager-all" href="../">All projects</a><a href="../clock/" rel="next">Celestial Clock →</a></nav>
+    </aside>
+
+    <template id="part-row">
+      <article class="part">
+        <header>
+          <h3 class="role"></h3>
+          <p class="who"></p>
+        </header>
+        <p class="silent" hidden></p>
+        <div class="actions">
+          <button type="button" class="up" aria-label="Vote up">+</button>
+          <button type="button" class="down" aria-label="Vote down">−</button>
+          <button type="button" class="kick">Kick</button>
+          <button type="button" class="note-toggle" aria-expanded="false">Note</button>
+          <span class="tally"></span>
+        </div>
+        <form class="note" hidden>
+          <textarea maxlength="500" rows="2" placeholder="What's good or bad about it, in your words"></textarea>
+          <button type="submit">Send note</button>
+        </form>
+      </article>
+    </template>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

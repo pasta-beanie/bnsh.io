@@ -13,6 +13,7 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 | `/lorenz/` | The Lorenz Attractor: adjust the initial conditions and watch the trajectories diverge |
 | `/chaotic-characters/` | Chaotic Characters: asemic glyphs drawn by logistic maps |
 | `/sacred-geometry/` | Flower, Star & Cube: sacred geometry drifting on Perlin noise |
+| `/sonic-bin/` | sonic-bin radio: fours of evolving sound organisms rendered on a Raspberry Pi; listeners vote, kick and write notes, counted by the Pi's breeder (the Pi side is in the sonic-bin repo, `docs/radio.md`) |
 
 `404.html` is the not-found page. `src/` holds the homepage script and styles, plus `pager.css` for the links between experiments. `public/` holds the favicon, the touch icon and the social preview images (`public/og/`).
 
