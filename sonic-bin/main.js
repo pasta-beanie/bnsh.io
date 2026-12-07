@@ -1,5 +1,5 @@
 // sonic-bin radio: plays the fours the Raspberry Pi renders, one after another with a crossfade,
-// and sends listeners' votes, kicks and notes back to the Pi's breeder (sonic-bin docs/radio.md).
+// and sends listeners' votes and notes back to the Pi's breeder (sonic-bin docs/radio.md).
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const asked = new URLSearchParams(location.search).get('api');
@@ -22,7 +22,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saved = (() => {
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
 })();
-saved.judged ??= {};          // organism id -> 'up' | 'down' | 'kick'
+saved.judged ??= {};          // organism id -> 'up' | 'down' (or 'kick', from before kicks were taken off)
 saved.pending ??= [];         // verdict ids not yet counted by the breeder
 const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* private mode */ } };
 
@@ -199,12 +199,12 @@ $('volume').addEventListener('input', (e) => {
 function show(four) {
   onAir.textContent = `Now playing: four organisms in ${four.key || 'their key'}`;
   renderParts(four);
+  morphTo(four);
+  if (reduced) still();
 }
 
 function tallyText(t = {}) {
-  const bits = [`+${t.up || 0}`, `−${t.down || 0}`];
-  if (t.kicks) bits.push(`${t.kicks} kick${t.kicks === 1 ? '' : 's'}`);
-  return bits.join('  ');
+  return `+${t.up || 0}  −${t.down || 0}`;
 }
 
 function renderParts(four) {
@@ -220,37 +220,35 @@ function partRow(four, role) {
   row.querySelector('.tally').textContent = tallyText(p.visitors);
   const up = row.querySelector('.up');
   const down = row.querySelector('.down');
-  const kick = row.querySelector('.kick');
   const done = saved.judged[p.id];
   if (p.silent) {
     const s = row.querySelector('.silent');
     s.hidden = false;
     s.textContent = `Makes no sound of its own here: you hear ${p.silent}. Notes only.`;
-    [up, down, kick].forEach((b) => { b.disabled = true; });
+    [up, down].forEach((b) => { b.disabled = true; });
   } else if (done) {
-    [up, down, kick].forEach((b) => { b.disabled = true; });
-    ({ up, down, kick })[done]?.classList.add('chosen');
+    [up, down].forEach((b) => { b.disabled = true; });
+    ({ up, down })[done]?.classList.add('chosen');
   }
   const judge = (kind, v, which) => async () => {
-    [up, down, kick].forEach((b) => { b.disabled = true; });
+    [up, down].forEach((b) => { b.disabled = true; });
     try {
       const d = await post({ four: four.id, role, id: p.id, kind, v });
       saved.judged[p.id] = which;
       saved.pending.push(d.mid);
       keep();
-      ({ up, down, kick })[which].classList.add('chosen');
-      say(`${which === 'kick' ? 'Kick' : 'Vote'} on the ${role} sent to the nursery…`);
+      ({ up, down })[which].classList.add('chosen');
+      say(`Vote on the ${role} sent to the nursery…`);
       bump(p, which);
       row.querySelector('.tally').textContent = tallyText(p.visitors);
       watch();
     } catch (e) {
       say(e.message);
-      if (!saved.judged[p.id]) [up, down, kick].forEach((b) => { b.disabled = false; });
+      if (!saved.judged[p.id]) [up, down].forEach((b) => { b.disabled = false; });
     }
   };
   up.addEventListener('click', judge('vote', 1, 'up'));
   down.addEventListener('click', judge('vote', -1, 'down'));
-  kick.addEventListener('click', judge('kick', 0, 'kick'));
 
   const toggle = row.querySelector('.note-toggle');
   const form = row.querySelector('.note');
@@ -282,16 +280,17 @@ function partRow(four, role) {
 function bump(p, which) {
   p.visitors ??= { up: 0, down: 0, kicks: 0, notes: 0 };
   if (which === 'up') p.visitors.up++;
-  else if (which === 'down') p.visitors.down++;
-  else p.visitors.kicks++;
+  else p.visitors.down++;
 }
 
 function say(text) { statusEl.textContent = text; }
 
-// Ask the Pi how far this listener's verdicts got, until the breeder has counted them all.
+// Ask the Pi how far this listener's verdicts got, until the breeder has counted them all: every
+// 5 s for at most 2 minutes (light on the Pi); anything still waiting is asked again on the next visit.
 let watching = null;
 function watch() {
   if (watching || !saved.pending.length) return;
+  const until = Date.now() + 120000;
   watching = setInterval(async () => {
     try {
       const states = await get(`/verdicts.json?mids=${saved.pending.join(',')}`);
@@ -304,8 +303,8 @@ function watch() {
         stats();
       }
     } catch { /* try again next time */ }
-    if (!saved.pending.length) { clearInterval(watching); watching = null; }
-  }, 3000);
+    if (!saved.pending.length || Date.now() > until) { clearInterval(watching); watching = null; }
+  }, 5000);
 }
 
 async function stats() {
@@ -315,27 +314,121 @@ async function stats() {
     $('n-living').textContent = s.living;
     $('n-births').textContent = s.births.toLocaleString('en-GB');
     $('n-votes').textContent = s.verdicts.votes.toLocaleString('en-GB');
-    $('n-kicks').textContent = s.verdicts.kicks.toLocaleString('en-GB');
+    $('n-onair').textContent = s.on_air;
     $('n-notes').textContent = s.verdicts.notes.toLocaleString('en-GB');
   } catch { /* the off-air line already says so */ }
 }
 
-// --- the picture: four lights where the habitat page puts the parts, breathing with the sound --------
+// --- the picture: a flow field seeded by the four organisms playing, moved by their sound ---------
+// Each four grows its own field from its organisms' ids: how large its eddies are, how much they curl,
+// which way the current runs. When the radio crossfades, the field morphs into the next four's. The
+// sound moves it: the drone sets the current's speed, the pad how tightly it curls, the texture how
+// grainy the particles are, and each accent sets off a bloom of new particles.
 const canvas = $('scene');
 const g2 = canvas.getContext('2d');
 const level = { drone: 0, pad: 0, texture: 0, accents: 0 };
 const peak = { drone: 1e-3, pad: 1e-3, texture: 1e-3, accents: 1e-3 };
 const BANDS = { drone: [30, 150], pad: [150, 500], texture: [500, 1500], accents: [1500, 6000] };
-const grains = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), s: Math.random() }));
+const TAU = Math.PI * 2;
+const MORPH_S = 6;            // a field becomes the next four's over this long
+
+function rng(seed) {          // mulberry32
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash(text) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+// 3D gradient noise with its own shuffled table, so each field is its own
+function noise3(r) {
+  const p = new Uint8Array(512);
+  const base = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
+  for (let i = 0; i < 512; i++) p[i] = base[i & 255];
+  const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const lerp = (a, b, t) => a + t * (b - a);
+  const grad = (h, x, y, z) => {
+    const u = (h & 15) < 8 ? x : y;
+    const v = (h & 15) < 4 ? y : (h & 15) === 12 || (h & 15) === 14 ? x : z;
+    return ((h & 1) ? -u : u) + ((h & 2) ? -v : v);
+  };
+  return (x, y, z) => {
+    const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+    x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+    const u = fade(x), v = fade(y), w = fade(z);
+    const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+    return lerp(lerp(lerp(grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z), u),
+      lerp(grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z), u), v),
+    lerp(lerp(grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1), u),
+      lerp(grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+  };
+}
+
+// One four's field: everything about its shape comes from the organisms' ids
+function makeField(four) {
+  const ids = four ? ROLES.map((r) => four.parts[r].id).join('·') : 'sonic-bin';
+  const r = rng(hash(ids));
+  return {
+    noise: noise3(r),
+    scale: 0.0011 + 0.0024 * r(),           // eddy size (smaller = larger eddies)
+    detail: 0.15 + 0.45 * r(),               // a finer second layer
+    curl: 1.4 + 2.4 * r(),                   // how far the flow turns
+    heading: r() * TAU,                      // the current's overall direction
+    drift: 0.015 + 0.04 * r(),               // how fast the field itself changes
+    blooms: Array.from({ length: 3 }, () => [0.25 + 0.6 * r(), 0.2 + 0.6 * r()]),
+  };
+}
+
+function angle(f, x, y, z) {
+  const n = f.noise(x * f.scale, y * f.scale, z)
+    + f.detail * f.noise(x * f.scale * 3.1, y * f.scale * 3.1, z * 1.7 + 9);
+  return f.heading + n * f.curl * (1 + 0.8 * level.pad) * Math.PI;
+}
+
+let field = makeField(null);
+let nextField = null;
+let morph = 0;                // 0..1 from field to nextField
+let zt = 0;
+let accentFloor = 0;
+let bloomAt = 0;
+let parts = [];
+let W = 0, H = 0;
+
+function spawn(p, x, y) {
+  p.x = x ?? Math.random() * W;
+  p.y = y ?? Math.random() * H;
+  p.age = 0;
+  p.life = 120 + Math.random() * 360;
+  p.bloom = x !== undefined;
+}
 
 function size() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = innerWidth * dpr;
-  canvas.height = innerHeight * dpr;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);       // soft trails don't need full retina: kinder to phones
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
   g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g2.fillStyle = '#000';
+  g2.fillRect(0, 0, W, H);
+  const n = Math.round(Math.min(3500, Math.max(900, (W * H) / 420)));
+  parts = Array.from({ length: n }, () => { const p = {}; spawn(p); p.age = Math.random() * p.life; return p; });
 }
 addEventListener('resize', size);
 size();
+
+function morphTo(four) {
+  if (nextField) field = nextField;          // a morph still going: jump to its end
+  nextField = makeField(four);
+  morph = 0;
+}
 
 function listen() {
   if (!analyser || ctx.state !== 'running') {
@@ -348,67 +441,87 @@ function listen() {
     const [lo, hi] = BANDS[r];
     let e = 0;
     for (let i = Math.floor(lo / hz); i <= Math.ceil(hi / hz); i++) e += 10 ** (bins[i] / 10);
-    peak[r] = Math.max(e, peak[r] * 0.999);                     // a slow ceiling: each light uses its own range
+    peak[r] = Math.max(e, peak[r] * 0.999);                     // a slow ceiling: each part uses its own range
     const v = Math.sqrt(e / peak[r]);
     level[r] += (v - level[r]) * (r === 'accents' ? 0.25 : 0.05);
   }
 }
 
-function glow(x, y, radius, alpha) {
-  const g = g2.createRadialGradient(x, y, 0, x, y, radius);
-  g.addColorStop(0, `rgba(243,243,243,${alpha})`);
-  g.addColorStop(1, 'rgba(243,243,243,0)');
-  g2.fillStyle = g;
-  g2.beginPath();
-  g2.arc(x, y, radius, 0, Math.PI * 2);
-  g2.fill();
-}
-
-function draw(t) {
+function step(dt) {
   listen();
-  const w = innerWidth, h = innerHeight;
-  const left = w > 720 ? 416 : 0;
-  const cx = left + (w - left) / 2;
-  const cy = w > 720 ? h / 2 : h * 0.2;
-  const u = Math.min(w - left, w > 720 ? h : h * 0.38) * 0.28;
-  g2.fillStyle = reduced ? '#000' : 'rgba(0,0,0,0.18)';
-  g2.fillRect(0, 0, w, h);
-  const s = t / 1000;
-
-  glow(cx, cy, u * 0.35, 0.10 + 0.1 * level.pad);               // the harmonic core
-  // drone: wide and slow, below
-  g2.save();
-  g2.translate(cx, cy + u * 1.05);
-  g2.scale(2.6, 0.45);
-  glow(0, 0, u * (0.35 + 0.25 * level.drone), 0.18 + 0.4 * level.drone);
-  g2.restore();
-  // pad: a soft shifting shape, left
-  g2.strokeStyle = `rgba(243,243,243,${0.15 + 0.5 * level.pad})`;
-  g2.lineWidth = 1;
-  g2.beginPath();
-  for (let i = 0; i <= 64; i++) {
-    const a = (i / 64) * Math.PI * 2;
-    const r = u * (0.32 + 0.12 * level.pad + 0.04 * Math.sin(3 * a + s * 0.3) + 0.03 * Math.sin(5 * a - s * 0.2));
-    const x = cx - u * 1.25 + r * Math.cos(a), y = cy + r * Math.sin(a);
-    i ? g2.lineTo(x, y) : g2.moveTo(x, y);
+  zt += dt * (field.drift + 0.04 * level.drone);
+  if (nextField) {
+    morph = Math.min(1, morph + dt / MORPH_S);
+    if (morph >= 1) { field = nextField; nextField = null; morph = 0; }
   }
-  g2.stroke();
-  // texture: a cloud of grains, right
-  for (const gr of grains) {
-    const a = gr.a + s * 0.05 * (gr.s - 0.5);
-    const r = u * 0.45 * Math.sqrt(gr.r) * (0.8 + 0.4 * level.texture);
-    g2.fillStyle = `rgba(243,243,243,${(0.1 + 0.6 * level.texture) * (0.4 + 0.6 * gr.s)})`;
-    g2.fillRect(cx + u * 1.25 + r * Math.cos(a), cy + r * Math.sin(a), 1.5, 1.5);
+  // an accent: a bloom of new particles at one of the field's bloom points
+  accentFloor += (level.accents - accentFloor) * 0.02;
+  if (level.accents - accentFloor > 0.22 && zt - bloomAt > 1.5) {
+    bloomAt = zt;
+    const f = nextField && morph > 0.5 ? nextField : field;
+    const [bx, by] = f.blooms[Math.floor(Math.random() * f.blooms.length)];
+    for (let i = 0; i < 160; i++) {
+      const a = Math.random() * TAU, d = Math.random() * 18;
+      spawn(parts[Math.floor(Math.random() * parts.length)], bx * W + d * Math.cos(a), by * H + d * Math.sin(a));
+    }
   }
-  // accents: a small clear point, above, that rings when it plays
-  glow(cx, cy - u * 1.1, u * (0.06 + 0.3 * level.accents), 0.3 + 0.6 * level.accents);
-
-  if (!reduced) requestAnimationFrame(draw);       // reduced motion: one still picture
+  const speed = (0.55 + 2.4 * level.drone) * dt * 60;
+  const grain = 1.4 * level.texture;
+  const calm = [], bloom = [];
+  for (const p of parts) {
+    let a = angle(field, p.x, p.y, zt);
+    let vx = Math.cos(a), vy = Math.sin(a);
+    if (nextField) {
+      a = angle(nextField, p.x, p.y, zt);
+      vx += (Math.cos(a) - vx) * morph;
+      vy += (Math.sin(a) - vy) * morph;
+    }
+    const x0 = p.x, y0 = p.y;
+    p.x += vx * speed + (Math.random() - 0.5) * grain;
+    p.y += vy * speed + (Math.random() - 0.5) * grain;
+    p.age += dt * 60;
+    if (p.age > p.life || p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) { spawn(p); continue; }
+    (p.bloom && p.age < 90 ? bloom : calm).push(x0, y0, p.x, p.y);
+  }
+  return { calm, bloom };
 }
-requestAnimationFrame(draw);
+
+function paint({ calm, bloom }, fade) {
+  g2.fillStyle = `rgba(0,0,0,${fade})`;
+  g2.fillRect(0, 0, W, H);
+  const energy = (level.drone + level.pad + level.texture) / 3;
+  g2.lineWidth = 1;
+  for (const [segs, alpha] of [[calm, 0.16 + 0.2 * energy], [bloom, 0.35 + 0.4 * level.accents]]) {
+    if (!segs.length) continue;
+    g2.strokeStyle = `rgba(243,243,243,${alpha})`;
+    g2.beginPath();
+    for (let i = 0; i < segs.length; i += 4) { g2.moveTo(segs[i], segs[i + 1]); g2.lineTo(segs[i + 2], segs[i + 3]); }
+    g2.stroke();
+  }
+}
+
+let last = performance.now();
+function draw(t) {
+  const dt = Math.min(0.05, (t - last) / 1000);
+  last = t;
+  paint(step(dt), 0.06);
+  requestAnimationFrame(draw);
+}
+
+// Reduced motion: one still picture of the field, grown offscreen, redrawn when the four changes
+function still() {
+  g2.fillStyle = '#000';
+  g2.fillRect(0, 0, W, H);
+  if (nextField) { field = nextField; nextField = null; }
+  for (let i = 0; i < 240; i++) paint(step(1 / 60), 0.012);
+}
+
+if (reduced) still();
+else requestAnimationFrame(draw);
 
 // --- start ----------------------------------------------------------------------------------------
 loadList();
 stats();
-setInterval(stats, 30000);
+setInterval(() => { if (!document.hidden) stats(); }, 120000);   // every 2 minutes, only while looked at
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stats(); });
 watch();

@@ -103,7 +103,7 @@ h2 {
 .part .silent { margin: 6px 0 0; font-size: .75rem; color: #888; line-height: 1.5; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .actions .up, .actions .down { width: 34px; padding: 6px 0; font-size: .9rem; }
-.actions .kick, .actions .note-toggle { padding: 6px 10px; }
+.actions .note-toggle { padding: 6px 10px; }
 .tally { margin-left: auto; font-size: .75rem; color: #888; font-variant-numeric: tabular-nums; }
 .note { display: grid; gap: 6px; margin-top: 8px; }
 .note textarea {
