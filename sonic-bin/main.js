@@ -198,6 +198,12 @@ $('volume').addEventListener('input', (e) => {
 // --- the four on show ------------------------------------------------------------------------------
 function show(four) {
   onAir.textContent = `Now playing: four organisms in ${four.key || 'their key'}`;
+  // the four's liner note: one plain line the Pi writes from the organisms' genes (absent on older fours)
+  const liner = document.getElementById('liner');
+  if (liner) {
+    liner.textContent = typeof four.liner === 'string' ? four.liner.slice(0, 200) : '';
+    liner.hidden = !liner.textContent;
+  }
   renderParts(four);
   morphTo(four);
   if (reduced) still();

@@ -118,6 +118,7 @@ h2 {
 .note textarea::placeholder { color: #8a8a8a; }
 .note button { justify-self: end; }
 
+.liner { margin: 10px 0 0; font-size: .82rem; color: #cfcfcf; line-height: 1.5; }
 .status { min-height: 1.4em; margin: 8px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
 
 .nursery { border-top: 1px solid #222; margin-top: 12px; padding-top: 16px; }
