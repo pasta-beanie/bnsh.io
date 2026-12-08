@@ -127,6 +127,8 @@ h2 {
 .note button { justify-self: end; }
 
 .liner { margin: 10px 0 0; font-size: .82rem; color: #cfcfcf; line-height: 1.5; }
+.ears { margin: 6px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
+.ears span:first-child { color: #888; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
 .status { min-height: 1.4em; margin: 8px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
 
 .nursery { border-top: 1px solid #222; margin-top: 12px; padding-top: 16px; }

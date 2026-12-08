@@ -204,6 +204,10 @@ function show(four) {
     liner.textContent = typeof four.liner === 'string' ? four.liner.slice(0, 200) : '';
     liner.hidden = !liner.textContent;
   }
+  // what the whole mix sounds like, from Ears listening on the Pi (absent on older fours, or when it was too warm)
+  const ears = typeof four.ears === 'string' ? four.ears.slice(0, 200) : '';
+  $('ears-text').textContent = ears;
+  $('ears').hidden = !ears;
   renderParts(four);
   morphTo(four);
   if (reduced) still();
