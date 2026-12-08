@@ -383,7 +383,24 @@ async function stats() {
     $('n-votes').textContent = s.verdicts.votes.toLocaleString('en-GB');
     $('n-onair').textContent = s.on_air;
     $('n-notes').textContent = s.verdicts.notes.toLocaleString('en-GB');
+    crowdLine(s.crowd);
   } catch { /* the off-air line already says so */ }
+}
+
+// Crowd vs curator: two totals from the Pi (absent before 8 Dec 2026, or when nobody has overlapped yet)
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+function crowdLine(c) {
+  const el = $('crowd');
+  const of = Number.isInteger(c?.of) ? c.of : 0;
+  const agreed = Number.isInteger(c?.agreed) ? Math.min(c.agreed, of) : 0;
+  el.hidden = of < 1;
+  if (el.hidden) return;
+  const n = (k) => WORDS[k] ?? String(k);
+  el.textContent = of === 1
+    ? `Ben and the listeners have both voted on one organism so far, and ${agreed ? 'agreed' : 'disagreed'} on it.`
+    : of >= 10
+      ? `Ben and the listeners agreed on ${n(agreed)} of the last ${n(of)} organisms they both voted on.`
+      : `Ben and the listeners agreed on ${n(agreed)} of the ${n(of)} organisms they have both voted on.`;
 }
 
 // --- the picture: a flow field seeded by the four organisms playing, moved by their sound ---------
