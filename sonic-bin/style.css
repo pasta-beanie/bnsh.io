@@ -133,6 +133,10 @@ h2 {
 .nursery dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
 .nursery dt { color: #888; font-size: .75rem; }
 .nursery .crowd { margin: 14px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
+.diary { border-top: 1px solid #222; margin-top: 16px; padding-top: 16px; }
+.diary ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.diary li { font-size: .78rem; color: #bbb; line-height: 1.5; }
+.diary time { font-family: ui-monospace, Menlo, monospace; font-size: .72rem; color: #888; margin-right: 8px; font-variant-numeric: tabular-nums; }
 .nursery dd { margin: 4px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 720px) {

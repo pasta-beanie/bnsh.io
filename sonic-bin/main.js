@@ -384,6 +384,7 @@ async function stats() {
     $('n-onair').textContent = s.on_air;
     $('n-notes').textContent = s.verdicts.notes.toLocaleString('en-GB');
     crowdLine(s.crowd);
+    diaryLines(s.diary);
   } catch { /* the off-air line already says so */ }
 }
 
@@ -401,6 +402,21 @@ function crowdLine(c) {
     : of >= 10
       ? `Ben and the listeners agreed on ${n(agreed)} of the last ${n(of)} organisms they both voted on.`
       : `Ben and the listeners agreed on ${n(agreed)} of the ${n(of)} organisms they have both voted on.`;
+}
+
+// What changed tonight: the steward's own sentences from the live set on Ben's Mac, sent to the Pi
+// (absent before 8 Dec 2026, empty when the steward hasn't acted in the last 12 hours)
+function diaryLines(lines) {
+  const ok = Array.isArray(lines) ? lines.filter((l) => l && typeof l.text === 'string' && typeof l.time === 'string').slice(-2) : [];
+  $('diary').hidden = !ok.length;
+  $('diary-lines').replaceChildren(...ok.map((l) => {
+    const li = document.createElement('li');
+    const t = document.createElement('time');
+    t.textContent = l.time.slice(0, 5);
+    const text = l.text.slice(0, 200);
+    li.append(t, text.charAt(0).toUpperCase() + text.slice(1));
+    return li;
+  }));
 }
 
 // --- the picture: a flow field seeded by the four organisms playing, moved by their sound ---------
