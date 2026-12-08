@@ -224,6 +224,7 @@ function partRow(four, role) {
   row.querySelector('.role').textContent = NAMES[role];
   row.querySelector('.who').textContent = `${p.id} · gen ${p.gen}`;
   row.querySelector('.tally').textContent = tallyText(p.visitors);
+  familyTree(row.querySelector('.family'), p);
   const up = row.querySelector('.up');
   const down = row.querySelector('.down');
   const done = saved.judged[p.id];
@@ -281,6 +282,66 @@ function partRow(four, role) {
     form.querySelector('button').disabled = false;
   });
   return row;
+}
+
+// The family tree strip: grandparents on the left, parents in the middle, the organism playing on
+// the right. Hover or tap a dot (screen readers get the whole tree as the drawing's label) to read its id and generation. Older fours carry no family
+// (the Pi started sending it on 8 Dec 2026), so the strip stays hidden for them.
+const SVG = 'http://www.w3.org/2000/svg';
+const label = (n) => `${n.id} · gen ${n.gen ?? '?'}`;
+
+function familyTree(box, p) {
+  if (!Array.isArray(p.family)) return;
+  const fam = p.family.slice(0, 2).filter((n) => n && typeof n.id === 'string');
+  const svg = box.querySelector('svg');
+  const text = box.querySelector('.family-label');
+  const grand = fam.reduce((k, n) => k + (Array.isArray(n.parents) ? Math.min(2, n.parents.length) : 0), 0);
+  const summary = fam.length
+    ? `${fam.length} ${fam.length === 1 ? 'parent' : 'parents'} · ${grand} ${grand === 1 ? 'grandparent' : 'grandparents'}`
+    : 'A founder: no parents';
+  text.textContent = summary;
+  const say = [`Family of ${label(p)}.`];
+  const el = (name, attrs, parent) => {
+    const e = document.createElementNS(SVG, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent.append(e);
+    return e;
+  };
+  const lines = el('g', {}, svg);
+  const dots = el('g', {}, svg);
+  const H = 28, X = { grand: 8, parent: 60, self: 112 };
+  const dot = (x, y, n, cls) => {
+    const g = el('g', {}, dots);
+    const hit = el('circle', { cx: x, cy: y, r: 7, class: 'hit' }, g);
+    el('circle', { cx: x, cy: y, r: 2.5, class: `node ${cls}` }, g);
+    const on = () => {
+      svg.querySelectorAll('.on').forEach((o) => o.classList.remove('on'));
+      g.classList.add('on');
+      text.textContent = `${cls === 'self' ? 'this one' : cls} ${label(n)}`;
+    };
+    const off = () => { g.classList.remove('on'); text.textContent = summary; };
+    hit.addEventListener('pointerenter', on);
+    hit.addEventListener('pointerleave', off);
+    hit.addEventListener('click', on);                       // a tap on a phone
+  };
+  const selfY = H / 2;
+  fam.forEach((n, i) => {
+    const band = H / fam.length;
+    const y = band * (i + 0.5);
+    el('line', { x1: X.parent, y1: y, x2: X.self, y2: selfY }, lines);
+    const gps = (Array.isArray(n.parents) ? n.parents : []).slice(0, 2).filter((q) => q && typeof q.id === 'string');
+    gps.forEach((q, j) => {
+      const gy = band * i + (band / gps.length) * (j + 0.5);
+      el('line', { x1: X.grand, y1: gy, x2: X.parent, y2: y }, lines);
+      dot(X.grand, gy, q, 'grandparent');
+    });
+    dot(X.parent, y, n, 'parent');
+    say.push(`Parent ${label(n)}${gps.length ? `, whose parents are ${gps.map(label).join(' and ')}` : ''}.`);
+  });
+  dot(X.self, selfY, p, 'self');
+  if (!fam.length) say.push('A founder, with no parents.');
+  svg.setAttribute('aria-label', say.join(' '));
+  box.hidden = false;
 }
 
 function bump(p, which) {
