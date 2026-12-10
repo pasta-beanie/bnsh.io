@@ -285,3 +285,9 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
   .tiles .tile:first-child { grid-column: span 2; }
   .tiles.filtered .tile { grid-column: auto; }
 }
+
+/* Cross-fade between pages in browsers that support it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+}

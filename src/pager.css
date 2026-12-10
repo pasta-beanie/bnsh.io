@@ -22,3 +22,9 @@ nav.pager {
 nav.pager-standalone { max-width: 1100px; margin: 64px auto 0; padding: 16px 24px 96px; }
 /* Some pages style their logo as nav > a:first-child; keep that off the pager's first link */
 nav.pager > a:first-child { display: inline; font-size: inherit; font-weight: inherit; gap: 0; }
+
+/* Cross-fade between pages in browsers that support it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+}
