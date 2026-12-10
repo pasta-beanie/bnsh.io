@@ -136,3 +136,16 @@ window.addEventListener('resize', () => {
 resize()
 if (reduceMotion) draw(0)
 else requestAnimationFrame(animate)
+
+// Experiments filter: show the pieces that lean toward one pole
+const filter = document.querySelector('.filter')
+if (filter) {
+  const tiles = [...document.querySelectorAll('.tile')]
+  filter.addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-filter]')
+    if (!button) return
+    const pole = button.dataset.filter
+    for (const b of filter.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button))
+    for (const tile of tiles) tile.hidden = pole !== 'all' && !tile.dataset.poles.split(' ').includes(pole)
+  })
+}

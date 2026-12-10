@@ -37,15 +37,66 @@
         <p class="thesis">My work lives in the tension between the three. Each piece has to answer to all three at once: rigorous enough for a scientist, moving enough to stand as art, and engineered to run live. A dial of the sky, chaos you can play with, sound that evolves on its own. Made by hand in JavaScript, GLSL, Python and TouchDesigner.</p>
       </section>
 
-      <section id="work" class="work">
-        <h2>Experiments</h2>
-        <ul>
-          <li><a href="./clock/">Celestial Clock</a> — sun, moon, seasons and planets on one live dial</li>
-          <li><a href="./generational-divide/">The Generational Divide</a> — a data atlas of global youth opportunity</li>
-          <li><a href="./lorenz/">The Lorenz Attractor</a> — nudge the initial conditions, watch chaos unfold</li>
-          <li><a href="./chaotic-characters/">Chaotic Characters</a> — a script that never existed, written by chaos</li>
-          <li><a href="./sacred-geometry/">Flower, Star &amp; Cube</a> — sacred geometry drifting on Perlin noise</li>
-          <li><a href="./sonic-bin/">sonic-bin radio</a> — evolving sound organisms: listen, vote, kick them out</li>
+      <section id="work" class="work index">
+        <div class="index-head">
+          <h2>Experiments</h2>
+          <div class="filter" role="group" aria-label="Filter experiments by pole">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="science" aria-pressed="false">Science</button>
+            <button type="button" data-filter="art" aria-pressed="false">Art</button>
+            <button type="button" data-filter="technology" aria-pressed="false">Technology</button>
+          </div>
+        </div>
+        <p class="index-key"><svg class="tern key" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="50.0" cy="56.3" r="7"/></svg>Each piece sits somewhere between science (top), art (left) and technology (right). The dot marks where.</p>
+        <ul class="tiles">
+          <li class="tile" data-poles="science art">
+            <a href="./clock/">
+              <span class="tile-img"><img src="/thumbs/clock.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">01</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="43.5" cy="47.7" r="7"/></svg><span class="tile-poles">Science · Art</span></span>
+              <span class="tile-title">Celestial Clock</span>
+              <span class="tile-line">Sun, moon, seasons and planets on one live dial.</span>
+            </a>
+          </li>
+          <li class="tile" data-poles="science technology">
+            <a href="./generational-divide/">
+              <span class="tile-img"><img src="/thumbs/generational-divide.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">02</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="56.5" cy="40.3" r="7"/></svg><span class="tile-poles">Science · Technology</span></span>
+              <span class="tile-title">The Generational Divide</span>
+              <span class="tile-line">A data atlas of global youth opportunity.</span>
+            </a>
+          </li>
+          <li class="tile" data-poles="science art">
+            <a href="./lorenz/">
+              <span class="tile-img"><img src="/thumbs/lorenz.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">03</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="44.0" cy="44.0" r="7"/></svg><span class="tile-poles">Science · Art</span></span>
+              <span class="tile-title">The Lorenz Attractor</span>
+              <span class="tile-line">Nudge the initial conditions and watch chaos unfold.</span>
+            </a>
+          </li>
+          <li class="tile" data-poles="art">
+            <a href="./chaotic-characters/">
+              <span class="tile-img"><img src="/thumbs/chaotic-characters.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">04</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="36.2" cy="60.3" r="7"/></svg><span class="tile-poles">Art</span></span>
+              <span class="tile-title">Chaotic Characters</span>
+              <span class="tile-line">A script that never existed, written by logistic maps.</span>
+            </a>
+          </li>
+          <li class="tile" data-poles="art technology">
+            <a href="./sacred-geometry/">
+              <span class="tile-img"><img src="/thumbs/sacred-geometry.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">05</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="37.1" cy="73.6" r="7"/></svg><span class="tile-poles">Art · Technology</span></span>
+              <span class="tile-title">Flower, Star &amp; Cube</span>
+              <span class="tile-line">Sacred geometry drifting on Perlin noise.</span>
+            </a>
+          </li>
+          <li class="tile" data-poles="technology art">
+            <a href="./sonic-bin/">
+              <span class="tile-img"><img src="/thumbs/sonic-bin.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></span>
+              <span class="tile-meta"><span class="tile-num">06</span><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="52.2" cy="69.9" r="7"/></svg><span class="tile-poles">Technology · Art</span></span>
+              <span class="tile-title">sonic-bin radio</span>
+              <span class="tile-line">Evolving sound organisms. Listen, then vote on who survives.</span>
+            </a>
+          </li>
         </ul>
       </section>
 
