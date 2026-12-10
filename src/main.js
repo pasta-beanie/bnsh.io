@@ -129,7 +129,9 @@ function updateFade() {
   const hero = document.querySelector('.hero')
   const reach = hero ? hero.offsetHeight + hero.offsetTop : height
   const y = window.scrollY
-  fade = Math.max(0.22, 1 - Math.max(0, y - reach * 0.35) / (reach * 0.65))
+  // On narrow screens the attractor sits behind the text, so it starts dimmer
+  const base = width > 900 ? 1 : 0.5
+  fade = base * Math.max(0.22, 1 - Math.max(0, y - reach * 0.35) / (reach * 0.65))
   canvas.style.opacity = fade.toFixed(3)
 }
 
@@ -153,6 +155,7 @@ document.addEventListener('visibilitychange', start)
 
 window.addEventListener('resize', () => {
   resize()
+  updateFade()
   if (reduceMotion) draw(0)
 })
 

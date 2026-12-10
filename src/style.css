@@ -238,7 +238,8 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
 .work .code-list .code-desc { color: #8f8f8f; font-size: .85rem; line-height: 1.5; }
 .work .code-list a:hover .code-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #777; }
 .work .code-list a:hover .code-desc { color: #bbb; }
-@media (max-width: 760px) { .work ul.code-list { grid-template-columns: 1fr; } .work .code-list .code-name { width: 6.5rem; } }
+@media (max-width: 960px) { .work ul.code-list { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .work .code-list .code-name { width: 6.5rem; } }
 
 /* The map: every piece on one science / art / technology triangle */
 .map { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; max-width: 1080px; padding: 24px 0 96px; }
