@@ -432,6 +432,11 @@ button:focus-visible {
   outline: none;
 }
 
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
 button.primary {
   color: var(--amber);
   border-color: rgba(244, 184, 96, 0.5);
@@ -506,6 +511,12 @@ dialog input:focus,
 dialog select:focus {
   outline: none;
   border-color: var(--amber);
+}
+
+dialog input:focus-visible,
+dialog select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 dialog input::placeholder {

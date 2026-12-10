@@ -210,8 +210,8 @@ function updateReadouts(t, phase, position) {
 
   const hour = updateHours(t);
   const polar = {
-    'polar-night': 'Polar night — the Sun does not rise',
-    'midnight-sun': 'Midnight sun — the Sun does not set',
+    'polar-night': 'Polar night: the Sun does not rise',
+    'midnight-sun': 'Midnight sun: the Sun does not set',
   }[state.day.condition];
   dial.readout.status.textContent = polar ?? (hour ? `Hour of ${hour.ruler.name} · day of ${hour.dayRuler.name}` : '');
 
