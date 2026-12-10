@@ -239,3 +239,28 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
 .work .code-list a:hover .code-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #777; }
 .work .code-list a:hover .code-desc { color: #bbb; }
 @media (max-width: 760px) { .work ul.code-list { grid-template-columns: 1fr; } .work .code-list .code-name { width: 6.5rem; } }
+
+/* The map: every piece on one science / art / technology triangle */
+.map { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; max-width: 1080px; padding: 24px 0 96px; }
+.map-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
+.map-grid { fill: none; stroke: #ffffff; stroke-opacity: .07; stroke-width: 1; }
+.map-edge { fill: rgba(255, 255, 255, .015); stroke: #5a5a5a; stroke-width: 1.2; stroke-linejoin: round; }
+.map-pole { fill: #9a9a9a; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.map-pt text { fill: #a8a8a8; font-size: 13px; transition: fill .2s; }
+.map-pt circle { transition: r .2s; }
+.map-exp circle:first-child { fill: #f0f0f0; }
+.map-work circle:first-child { fill: #0b0b0b; stroke: #f0f0f0; stroke-width: 1.6; }
+.map-pt .map-hit { fill: transparent; stroke: none; }
+.map-pt:hover text, .map-pt:focus-visible text { fill: #ffffff; }
+.map-pt:hover circle:first-child, .map-pt:focus-visible circle:first-child { r: 8; }
+.map-pt:focus-visible { outline: none; }
+.map-pt:focus-visible text { text-decoration: underline; }
+.map-text h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #8c8c8c; margin: 0 0 16px; }
+.map-text p { color: #b0b0b0; font-size: .98rem; line-height: 1.7; margin: 0 0 14px; max-width: 34rem; }
+.map-text .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #8c8c8c; font-size: .8rem; margin-top: 22px; }
+.map-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 10px; }
+.map-key:first-child { margin-left: 0; }
+.map-key-exp { background: #f0f0f0; }
+.map-key-work { border: 1.5px solid #f0f0f0; }
+@media (max-width: 860px) { .map { grid-template-columns: 1fr; } .map-figure { max-width: 520px; } }
+@media (prefers-reduced-motion: reduce) { .map-pt text, .map-pt circle { transition: none; } }
