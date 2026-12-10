@@ -31,3 +31,7 @@ details.case-study {
 .case-study dd:last-child { margin-bottom: 0; }
 .case-study a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 details.case-study-standalone { max-width: 1100px; margin: 64px auto 0; padding: 16px 24px 0; }
+.case-study .case-sits { display: flex; align-items: flex-start; gap: 10px; }
+.case-study .tern { flex: none; width: 20px; height: 18px; margin-top: 2px; overflow: visible; }
+.case-study .tern path { fill: none; stroke: currentColor; stroke-opacity: .55; stroke-width: 6; stroke-linejoin: round; }
+.case-study .tern circle { fill: currentColor; }
