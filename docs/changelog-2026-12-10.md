@@ -14,6 +14,16 @@ git push
 
 Reverting a later change before an earlier one avoids conflicts when two changes touch the same file.
 
+To undo the whole session at once (every commit from "design pass 1" to the last one, as one new commit):
+
+```bash
+git revert --no-commit 01e6227^..HEAD
+git commit -m "Undo the 10 December design pass"
+git push
+```
+
+That would also bring back The Generational Divide, which was removed at Ben's request in change 17. To keep it removed, revert everything except that commit, or delete the folder again afterwards.
+
 ## Changes
 
 1. **Hero reframed around the four poles.** The homepage headline "Orchestrating science, art and computation" became four lines: "Science measures. Art feels. Technology makes. Spirit asks why." A new paragraph says the work lives in the tension between them. The four lines fade up in turn (skipped for reduced motion). Page description and share text updated to match. Files: `index.html`, `src/style.css`.
