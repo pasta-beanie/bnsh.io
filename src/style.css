@@ -212,3 +212,9 @@ h1.poles b { font-weight: 500; color: #f3f3f3; }
 .selected { padding-bottom: 88px; }
 .selected h2 { margin-bottom: 18px; }
 @media (max-width: 760px) { .case { grid-template-columns: 1fr; gap: 14px; } }
+
+/* Keyboard access: skip link and visible focus everywhere */
+.skip { position: absolute; left: 16px; top: -60px; z-index: 10; padding: 10px 14px; border-radius: 6px; background: #f3f3f3; color: #0b0b0b; font-size: .85rem; }
+.skip:focus { top: 16px; }
+a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius: 3px; }
+#content { scroll-margin-top: 24px; }
