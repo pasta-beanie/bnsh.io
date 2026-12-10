@@ -140,3 +140,24 @@ footer a:hover { color: #ddd; }
 .card .card-links a { color: #ddd; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
 .card .card-links a:hover { text-decoration-color: #ddd; }
 .selected { padding-bottom: 64px; }
+
+/* Hero: the four poles (science, art, technology, spirit) */
+h1.poles {
+  font-size: clamp(2.1rem, 4.8vw, 4.1rem);
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  font-weight: 400;
+  color: #7d7d7d;
+  margin: 0 0 30px;
+}
+h1.poles .pole { display: block; }
+h1.poles b { font-weight: 500; color: #f3f3f3; }
+.hero p.thesis { max-width: 34rem; color: #b0b0b0; font-size: 1rem; line-height: 1.7; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.poles .pole { animation: pole-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+  h1.poles .pole:nth-child(2) { animation-delay: .08s; }
+  h1.poles .pole:nth-child(3) { animation-delay: .16s; }
+  h1.poles .pole:nth-child(4) { animation-delay: .24s; }
+  .hero p.thesis { animation: pole-in .9s .34s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes pole-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
