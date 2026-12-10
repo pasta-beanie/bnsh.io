@@ -12,6 +12,7 @@ export default defineConfig({
         lorenz: fileURLToPath(new URL('./lorenz/index.html', import.meta.url)),
         chaoticCharacters: fileURLToPath(new URL('./chaotic-characters/index.html', import.meta.url)),
         sacredGeometry: fileURLToPath(new URL('./sacred-geometry/index.html', import.meta.url)),
+        neuralPhysarum: fileURLToPath(new URL('./neural-physarum/index.html', import.meta.url)),
         sonicBin: fileURLToPath(new URL('./sonic-bin/index.html', import.meta.url)),
       },
     },

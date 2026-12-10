@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090909" />
-    <meta name="description" content="Ben Chiasson, neuroscientist and creative technologist in London. Interactive work in the tension between science, art and technology: live dials of the sky, playable chaos, evolving sound and neural data." />
+    <meta name="description" content="Ben Chiasson, neuroscientist and creative technologist in London. Complex systems you can see, hear and play with: live audiovisual sets, interactive installations and research tools built from neural data, mathematics and evolving sound." />
     <title>Ben Chiasson · Neuroscientist and creative technologist</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -23,28 +23,69 @@
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <canvas id="field" aria-hidden="true"></canvas>
 
     <main>
       <nav>
         <a class="brand" href="/"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
         <div class="nav-links">
-          <a href="#work">Work</a>
+          <a href="#lead">Work</a>
           <a href="/about/">About</a>
-          <a href="#contact">Contact</a>
+          <a class="nav-cta" href="#contact">Work together</a>
         </div>
       </nav>
 
-      <section id="content" class="hero">
-        <p class="byline">Ben Chiasson · Neuroscientist and creative technologist · London</p>
-        <h1 class="poles"><span class="pole"><b>Science</b> measures.</span> <span class="pole"><b>Art</b> feels.</span> <span class="pole"><b>Technology</b> makes.</span></h1>
-        <p class="thesis">My work lives in the tension between the three. Each piece has to answer to all of them at once: rigorous enough for a scientist, moving enough to stand as art, engineered to run live. Made by hand in JavaScript, GLSL, Python and TouchDesigner.</p>
-        <p class="field-caption">Behind this page: the Lorenz attractor, σ = 10, ρ = 28, β = 8/3, integrated live in your browser. <a href="./lorenz/">Play with it</a></p>
+      <section id="content" class="hero hero-lab">
+        <div class="hero-text">
+          <p class="byline">Neuroscientist and creative technologist · London</p>
+          <h1 class="hero-title">Ben Chiasson builds complex systems you can see, hear and play with.</h1>
+          <p class="thesis">Live audiovisual sets, interactive installations and research tools, built from neural data, mathematics and evolving sound.</p>
+          <p class="hero-links"><a class="btn" href="#lead">See the work</a><a class="btn btn-quiet" href="#contact">Work together</a></p>
+        </div>
+        <figure id="lab" class="lab">
+          <div class="lab-stage"><canvas role="img" aria-label="Two copies of the Lorenz attractor drawn as glowing lines: white, and amber once nudged."></canvas></div>
+          <figcaption class="lab-panel">
+            <p id="lab-invite" class="lab-invite">Two copies of the Lorenz system, started on the same point. Nudge the amber one by a thousandth, then watch.</p>
+            <div class="lab-controls">
+              <button id="lab-nudge" class="lab-btn lab-primary" type="button">Nudge</button>
+              <button id="lab-reset" class="lab-btn" type="button">Reset</button>
+            </div>
+            <p id="lab-readout" class="lab-readout">One line, because both copies sit on the same point.</p>
+            <p id="lab-live" class="visually-hidden" aria-live="polite"></p>
+            <p class="lab-note">σ = 10, ρ = 28, β = 8/3, integrated live in your browser. <a href="./lorenz/">The full experiment</a></p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="lead" class="lead" aria-labelledby="lead-title">
+        <h2 id="lead-title" class="eyebrow">Lead work</h2>
+        <article class="feature">
+          <a class="feature-media" href="./neural-physarum/" tabindex="-1" aria-hidden="true"><img src="/thumbs/neural-physarum.jpg" alt="" width="720" height="405" loading="lazy" decoding="async" /></a>
+          <div class="feature-body">
+            <p class="feature-tag">Generative system · Neural data · GPU</p>
+            <h3><a href="./neural-physarum/">Neural Physarum</a></h3>
+            <p>Half a million slime-mould agents on the GPU, steered by neural activity: either a synthetic signal or spikes recorded from a human brain organoid. The swarm measures its own density and feeds that back, turning the signal's influence up or down.</p>
+            <p class="feature-links"><a class="go" href="./neural-physarum/">See the swarm and how it works</a><a href="./neural-physarum/#methods">Methods and data</a><a href="https://github.com/pasta-beanie/neural_physarum">Code ↗</a></p>
+          </div>
+        </article>
+        <article class="feature">
+          <a class="feature-media" href="./sonic-bin/" tabindex="-1" aria-hidden="true"><img src="/thumbs/sonic-bin.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /></a>
+          <div class="feature-body">
+            <p class="feature-tag">Generative music · Cybernetics · Raspberry Pi</p>
+            <h3><a href="./sonic-bin/">sonic-bin</a></h3>
+            <p>A population of sound organisms that evolves on its own. A Raspberry Pi breeds new ones around the clock, a listening model judges every offspring, and listeners' votes on the radio train a taste model that steers what survives.</p>
+            <div class="excerpt">
+              <button id="sb-listen" class="lab-btn lab-primary" type="button" aria-pressed="false" aria-describedby="sb-status"><span class="sb-icon" aria-hidden="true"></span><span class="sb-label">Hear 20 seconds</span></button>
+              <span class="sb-track" aria-hidden="true"><span id="sb-bar"></span></span>
+            </div>
+            <p id="sb-status" class="sb-status" aria-live="polite">Sound plays only when you press. It is the newest four from the Pi, rendered in the last few hours.</p>
+            <p class="feature-links"><a class="go" href="./sonic-bin/">Tune in and vote</a><a href="https://github.com/pasta-beanie/sonic-bin#readme">How it works</a><a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></p>
+          </div>
+        </article>
       </section>
 
       <section id="work" class="work index">
         <div class="index-head">
-          <h2>Experiments</h2>
+          <h2>Experiments to play with</h2>
           <div class="filter" role="group" aria-label="Filter experiments by pole">
             <button type="button" data-filter="all" aria-pressed="true">All</button>
             <button type="button" data-filter="science" aria-pressed="false">Science</button>
@@ -98,37 +139,11 @@
       </section>
 
       <section id="selected" class="work selected">
-        <h2>Selected work</h2>
+        <h2>More selected work</h2>
         <div class="cases">
           <article class="case">
             <div class="case-side">
               <p class="case-num">01</p>
-              <h3>sonic-bin</h3>
-              <p class="case-tag">Generative music · Cybernetics</p>
-              <p class="case-poles"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="52.2" cy="69.9" r="7"/></svg>Technology · Art</p>
-            </div>
-            <div class="case-main">
-              <p>A population of sound organisms that evolves on its own. Four play together as one ambient soundscape (drone, pad, texture and accents) while a Raspberry Pi breeds new ones around the clock, a listening model judges every offspring, and listener votes train a taste model that steers what survives. It drives live TouchDesigner visuals over OSC.</p>
-              <p class="case-stack">Python · OSC · Raspberry Pi · TouchDesigner</p>
-              <p class="case-links"><a href="./sonic-bin/">Listen and vote</a> · <a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></p>
-            </div>
-          </article>
-          <article class="case">
-            <div class="case-side">
-              <p class="case-num">02</p>
-              <h3>Neural Physarum</h3>
-              <p class="case-tag">Generative systems · Neural data</p>
-              <p class="case-poles"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="50" cy="52.9" r="7"/></svg>Science · Art · Technology</p>
-            </div>
-            <div class="case-main">
-              <p>Half a million slime-mould agents on the GPU whose behaviour is modulated in real time by neural activity, from a synthetic driver or recorded brain-organoid spikes (DANDI 001603). A closed feedback loop lets the swarm push back on its input, and the activity log is sonified for the finished piece.</p>
-              <p class="case-stack">Python · Taichi (GPU) · OSC · TouchDesigner</p>
-              <p class="case-links"><a href="https://github.com/pasta-beanie/neural_physarum">Code ↗</a></p>
-            </div>
-          </article>
-          <article class="case">
-            <div class="case-side">
-              <p class="case-num">03</p>
               <h3>Cochlea</h3>
               <p class="case-tag">Audio analysis · Open-source tool</p>
               <p class="case-poles"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="67.2" cy="73.6" r="7"/></svg>Technology</p>
@@ -141,7 +156,7 @@
           </article>
           <article class="case">
             <div class="case-side">
-              <p class="case-num">04</p>
+              <p class="case-num">02</p>
               <h3>Propofol sedation EEG</h3>
               <p class="case-tag">Neuroscience · Reproducible analysis</p>
               <p class="case-poles"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="55.2" cy="20.3" r="7"/></svg>Science</p>
@@ -154,7 +169,7 @@
           </article>
           <article class="case">
             <div class="case-side">
-              <p class="case-num">05</p>
+              <p class="case-num">03</p>
               <h3>@bnsh_av</h3>
               <p class="case-tag">Audiovisual art</p>
               <p class="case-poles"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="34.9" cy="77.3" r="7"/></svg>Art · Technology</p>
@@ -181,7 +196,7 @@
           <a class="map-pt map-work map-r" href="https://github.com/pasta-beanie/propofol-eeg" rel="noopener" style="left:55.17%;top:23.0%"><span class="map-dot"></span><span class="map-label">Propofol EEG</span></a>
           <a class="map-pt map-exp map-l" href="./lorenz/" style="left:43.98%;top:49.81%"><span class="map-dot"></span><span class="map-label">Lorenz Attractor</span></a>
           <a class="map-pt map-exp map-r" href="./clock/" style="left:43.55%;top:54.0%"><span class="map-dot"></span><span class="map-label">Celestial Clock</span></a>
-          <a class="map-pt map-work map-r" href="https://github.com/pasta-beanie/neural_physarum" rel="noopener" style="left:50.0%;top:59.87%"><span class="map-dot"></span><span class="map-label">Neural Physarum</span></a>
+          <a class="map-pt map-work map-r" href="./neural-physarum/" style="left:50.0%;top:59.87%"><span class="map-dot"></span><span class="map-label">Neural Physarum</span></a>
           <a class="map-pt map-exp map-l" href="./chaotic-characters/" style="left:36.23%;top:68.25%"><span class="map-dot"></span><span class="map-label">Chaotic Characters</span></a>
           <a class="map-pt map-exp map-r" href="./sonic-bin/" style="left:52.15%;top:79.13%"><span class="map-dot"></span><span class="map-label">sonic-bin</span></a>
           <a class="map-pt map-exp map-l" href="./sacred-geometry/" style="left:37.1%;top:83.32%"><span class="map-dot"></span><span class="map-label">Flower, Star &amp; Cube</span></a>
@@ -190,7 +205,7 @@
         </div>
         <div class="map-text">
           <h2 id="map-title">The map</h2>
-          <p>Every piece on this page, placed between the three pulls. The corners are where a piece would stop being in tension: a paper, a painting, a product. Most of the work lives in the middle, where each demand keeps the others honest.</p>
+          <p>Use it to find your way into the archive. Every piece on this page sits between the three pulls. The corners are where a piece would stop being in tension: a paper, a painting, a product. Most of the work lives in the middle, where each demand keeps the others honest.</p>
           <p>The EEG analysis sits nearest a corner on purpose. It is the one piece that has to be right before it can be anything else.</p>
           <p class="map-legend"><span class="map-key map-key-exp"></span>Experiment on this site <span class="map-key map-key-work"></span>Selected work</p>
         </div>
@@ -210,8 +225,14 @@
 
       <section id="contact" class="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">Work together</h2>
-        <p class="contact-line">Open to creative technology roles in studios and agencies, and research engineering roles in labs, especially where neuroscience, data or sound are involved.</p>
-        <p class="contact-mail"><a href="mailto:benj.chiasson@gmail.com">benj.chiasson@gmail.com</a></p>
+        <p class="contact-line">I take on three kinds of work:</p>
+        <ul class="offers">
+          <li><strong>Live audiovisual sets</strong><span>Sound and image from one system, played live.</span></li>
+          <li><strong>Interactive installations</strong><span>Pieces people change by being there: data, motion, sound.</span></li>
+          <li><strong>Creative commissions</strong><span>A system built for your brief, from first sketch to running hardware.</span></li>
+        </ul>
+        <p class="contact-mail"><a href="mailto:benj.chiasson@gmail.com?subject=Working%20together">benj.chiasson@gmail.com</a></p>
+        <p class="contact-also">Also open to research engineering roles in labs, especially where neuroscience, data or sound are involved. <a href="/about/">Background on About</a></p>
         <ul class="contact-links">
           <li><a href="https://www.linkedin.com/in/benchssn/" rel="me">LinkedIn ↗</a></li>
           <li><a href="https://github.com/pasta-beanie" rel="me">GitHub ↗</a></li>
@@ -220,10 +241,10 @@
         </ul>
       </section>
 
-      <footer>© Ben Chiasson · <a href="/about/">About</a> · <a href="mailto:benj.chiasson@gmail.com">Contact</a></footer>
+      <footer>© Ben Chiasson · <a href="/about/">About</a> · <a href="#contact">Work together</a> · <a href="mailto:benj.chiasson@gmail.com">Email</a></footer>
     </main>
 
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/home.js"></script>
   </body>
 </html>
