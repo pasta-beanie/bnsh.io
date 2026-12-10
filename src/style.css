@@ -229,3 +229,13 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
 .contact-links { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; padding: 0; }
 .contact-links a { color: #aaa; font-size: .9rem; }
 .contact-links a:hover { color: #fff; }
+
+/* More code: compact two-column index */
+.work ul.code-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; max-width: 1080px; border-top: 1px solid #262626; }
+.work .code-list li { padding: 0; border-bottom: 1px solid #1f1f1f; }
+.work .code-list li a { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; text-decoration: none; color: inherit; font-size: inherit; }
+.work .code-list .code-name { flex: none; width: 8.5rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85rem; color: #e6e6e6; }
+.work .code-list .code-desc { color: #8f8f8f; font-size: .85rem; line-height: 1.5; }
+.work .code-list a:hover .code-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #777; }
+.work .code-list a:hover .code-desc { color: #bbb; }
+@media (max-width: 760px) { .work ul.code-list { grid-template-columns: 1fr; } .work .code-list .code-name { width: 6.5rem; } }
