@@ -272,3 +272,16 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
   .map-pt text { font-size: 19px; }
   .map-pole { font-size: 15px; letter-spacing: .1em; }
 }
+
+/* Five experiments: two large tiles over three smaller ones (six-column grid) */
+@media (min-width: 961px) {
+  .work ul.tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tiles .tile { grid-column: span 2; }
+  .tiles .tile:nth-child(-n+2) { grid-column: span 3; }
+  .work .tiles .tile:nth-child(-n+2) .tile-title { font-size: 1.25rem; }
+  .tiles.filtered .tile { grid-column: span 2; }
+}
+@media (min-width: 561px) and (max-width: 960px) {
+  .tiles .tile:first-child { grid-column: span 2; }
+  .tiles.filtered .tile { grid-column: auto; }
+}

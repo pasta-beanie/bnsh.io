@@ -171,5 +171,6 @@ if (filter) {
     const pole = button.dataset.filter
     for (const b of filter.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button))
     for (const tile of tiles) tile.hidden = pole !== 'all' && !tile.dataset.poles.split(' ').includes(pole)
+    tiles[0].parentElement.classList.toggle('filtered', pole !== 'all')
   })
 }
