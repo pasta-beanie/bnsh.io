@@ -158,8 +158,8 @@ window.addEventListener('resize', () => {
 
 resize()
 updateFade()
-if (reduceMotion) draw(0)
-else start()
+draw(reduceMotion ? 0 : performance.now()) // paint at once, before the first animation frame
+if (!reduceMotion) start()
 
 // Experiments filter: show the pieces that lean toward one pole
 const filter = document.querySelector('.filter')
