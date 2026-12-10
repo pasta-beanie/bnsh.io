@@ -6,7 +6,8 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 
 | Path | Project |
 | --- | --- |
-| `/` | Homepage: the three-pole hero (science, art, technology), a thumbnail index of experiments with a pole filter, selected work, "The map" (every piece on one science, art and technology triangle), more code and a contact section, over a drifting Lorenz attractor |
+| `/` | Homepage: a hero experiment (two copies of the Lorenz system; nudge one and watch them part), lead work (Neural Physarum and sonic-bin, with a 20-second radio excerpt on request), a Live entry, the experiments index with a pole filter, more selected work, "The map" (every piece on one science, art and technology triangle), more code and a Work together section |
+| `/neural-physarum/` | Neural Physarum: a browser sketch of the swarm (synthetic signal only), then what drives it, the feedback loop, what was built, and methods, data credit and code |
 | `/about/` | About: bio, current work and links |
 | `/clock/` | Celestial Clock: sun, moon, seasons and planetary cycles on one live dial |
 | `/lorenz/` | The Lorenz Attractor: adjust the initial conditions and watch the trajectories diverge |
@@ -14,7 +15,7 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 | `/sacred-geometry/` | Flower, Star & Cube: sacred geometry drifting on Perlin noise |
 | `/sonic-bin/` | sonic-bin radio: fours of evolving sound organisms rendered on a Raspberry Pi; listeners vote, kick and write notes, counted by the Pi's breeder (the Pi side is in the sonic-bin repo, `docs/radio.md`) |
 
-`404.html` is the not-found page. `src/` holds the homepage script and styles, plus `pager.css` for the links between experiments and `casestudy.css` for each experiment's "About this project" panel. `public/` holds the favicon, the touch icon, the social preview images (`public/og/`) and 720px JPEG thumbnails of them for the homepage index (`public/thumbs/`).
+`404.html` is the not-found page. `src/` holds the homepage script (`home.js`: hero experiment, sonic-bin excerpt, filter), the background attractor used by About and 404 (`main.js`), the styles, plus `pager.css` for the links between experiments and `casestudy.css` for each experiment's "About this project" panel. `public/` holds the favicon, the touch icon, the social preview images (`public/og/`) and 720px JPEG thumbnails of them for the homepage index (`public/thumbs/`).
 
 ## The triangle
 
