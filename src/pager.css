@@ -20,3 +20,5 @@ nav.pager {
 .pager a:hover, .pager a:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 .pager .pager-all { order: 0; }
 nav.pager-standalone { max-width: 1100px; margin: 64px auto 0; padding: 16px 24px 96px; }
+/* Some pages style their logo as nav > a:first-child; keep that off the pager's first link */
+nav.pager > a:first-child { display: inline; font-size: inherit; font-weight: inherit; gap: 0; }
