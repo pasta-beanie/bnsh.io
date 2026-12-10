@@ -28,6 +28,36 @@ export function isValidTimeZone(tz) {
   }
 }
 
+// Where the clock starts before the visitor's own position is known: a city
+// in the browser's time zone when there is one here, otherwise London.
+const DEFAULT_PLACES = {
+  'Europe/London': ['London', 51.5074, -0.1278],
+  'Europe/Dublin': ['Dublin', 53.3498, -6.2603],
+  'Europe/Paris': ['Paris', 48.8566, 2.3522],
+  'Europe/Berlin': ['Berlin', 52.52, 13.405],
+  'Europe/Madrid': ['Madrid', 40.4168, -3.7038],
+  'Europe/Rome': ['Rome', 41.9028, 12.4964],
+  'Europe/Amsterdam': ['Amsterdam', 52.3676, 4.9041],
+  'America/New_York': ['New York', 40.7128, -74.006],
+  'America/Chicago': ['Chicago', 41.8781, -87.6298],
+  'America/Denver': ['Denver', 39.7392, -104.9903],
+  'America/Los_Angeles': ['Los Angeles', 34.0522, -118.2437],
+  'America/Toronto': ['Toronto', 43.6532, -79.3832],
+  'America/Sao_Paulo': ['São Paulo', -23.5505, -46.6333],
+  'Asia/Tokyo': ['Tokyo', 35.6762, 139.6503],
+  'Asia/Kolkata': ['Delhi', 28.6139, 77.209],
+  'Asia/Shanghai': ['Shanghai', 31.2304, 121.4737],
+  'Asia/Singapore': ['Singapore', 1.3521, 103.8198],
+  'Australia/Sydney': ['Sydney', -33.8688, 151.2093],
+};
+
+export function defaultLocation() {
+  const tz = browserTimeZone();
+  const known = DEFAULT_PLACES[tz];
+  const [name, lat, lon] = known ?? DEFAULT_PLACES['Europe/London'];
+  return { lat, lon, tz: known ? tz : 'Europe/London', source: 'default', name };
+}
+
 export function loadLocation() {
   try {
     const loc = JSON.parse(localStorage.getItem(STORAGE_KEY));

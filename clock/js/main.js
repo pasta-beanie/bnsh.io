@@ -25,6 +25,7 @@ import {
   formatCoordinates,
   isValidTimeZone,
   listTimeZones,
+  defaultLocation,
   loadLocation,
   requestGeolocation,
   saveLocation,
@@ -290,7 +291,7 @@ function setLocation(location, { persist = true } = {}) {
   if (persist) saveLocation(location);
 
   $('place-coords').textContent = formatCoordinates(location);
-  $('place-zone').textContent = `${location.tz} · ${location.source === 'geolocation' ? 'device location' : 'manual'}`;
+  $('place-zone').textContent = `${location.tz} · ${location.source === 'geolocation' ? 'device location' : location.source === 'default' ? `${location.name}, until you set yours` : 'manual'}`;
   dial.setActive(true);
 }
 
@@ -360,7 +361,10 @@ if (saved) {
   setLocation(saved, { persist: false });
   if (saved.source === 'geolocation') locateDevice({ silent: true }); // refresh quietly
 } else {
-  locateDevice();
+  // Start on a default place straight away; the visitor's own position, if
+  // they allow it, replaces it quietly. "Change location" stays available.
+  setLocation(defaultLocation(), { persist: false });
+  locateDevice({ silent: true });
 }
 
 requestAnimationFrame(frame);
