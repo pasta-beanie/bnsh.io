@@ -9,7 +9,6 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 | `/` | Homepage: the three-pole hero (science, art, technology), a thumbnail index of experiments with a pole filter, selected work, "The map" (every piece on one science, art and technology triangle), more code and a contact section, over a drifting Lorenz attractor |
 | `/about/` | About: bio, current work and links |
 | `/clock/` | Celestial Clock: sun, moon, seasons and planetary cycles on one live dial |
-| `/generational-divide/` | The Generational Divide: a data atlas of global youth opportunity |
 | `/lorenz/` | The Lorenz Attractor: adjust the initial conditions and watch the trajectories diverge |
 | `/chaotic-characters/` | Chaotic Characters: asemic glyphs drawn by logistic maps |
 | `/sacred-geometry/` | Flower, Star & Cube: sacred geometry drifting on Perlin noise |
@@ -34,11 +33,10 @@ npm run preview    # serve the built site
 
 ## Tests
 
-The Clock and the Generational Divide have Node checks:
+The Clock has Node checks:
 
 ```bash
 for t in clock/tests/*.mjs; do node "$t"; done
-node --test generational-divide/model.test.js
 ```
 
 ## Adding an experiment

@@ -8,7 +8,6 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         about: fileURLToPath(new URL('./about/index.html', import.meta.url)),
         notFound: fileURLToPath(new URL('./404.html', import.meta.url)),
-        divide: fileURLToPath(new URL('./generational-divide/index.html', import.meta.url)),
         clock: fileURLToPath(new URL('./clock/index.html', import.meta.url)),
         lorenz: fileURLToPath(new URL('./lorenz/index.html', import.meta.url)),
         chaoticCharacters: fileURLToPath(new URL('./chaotic-characters/index.html', import.meta.url)),
