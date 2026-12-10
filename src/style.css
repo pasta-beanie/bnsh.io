@@ -264,3 +264,11 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
 .map-key-work { border: 1.5px solid #f0f0f0; }
 @media (max-width: 860px) { .map { grid-template-columns: 1fr; } .map-figure { max-width: 520px; } }
 @media (prefers-reduced-motion: reduce) { .map-pt text, .map-pt circle { transition: none; } }
+@media (max-width: 860px) {
+  .map-text { order: -1; }
+  .map { padding-bottom: 72px; }
+}
+@media (max-width: 560px) {
+  .map-pt text { font-size: 19px; }
+  .map-pole { font-size: 15px; letter-spacing: .1em; }
+}
