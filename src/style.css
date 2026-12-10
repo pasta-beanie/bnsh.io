@@ -291,3 +291,11 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 }
+
+/* Caption for the live attractor behind the hero */
+.hero { position: relative; }
+.hero p.field-caption { position: absolute; right: 0; bottom: 6vh; max-width: 19rem; margin: 0; font-size: .75rem; line-height: 1.55; color: #7a7a7a; text-align: right; text-shadow: 0 0 10px #090909, 0 0 2px #090909; }
+.field-caption a { color: #aaa; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 3px; }
+.field-caption a:hover { color: #eee; }
+@media (max-width: 900px) { .hero p.field-caption { position: static; text-align: left; margin-top: 28px; } }
+@media (prefers-reduced-motion: no-preference) { .hero p.field-caption { animation: pole-in .9s .5s cubic-bezier(.2, .7, .2, 1) both; } }
