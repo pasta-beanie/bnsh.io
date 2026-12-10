@@ -120,7 +120,21 @@ function draw(time) {
   }
 }
 
+// Fade the attractor as the page scrolls past the hero, and stop drawing
+// once it is invisible or the tab is hidden
+let fade = 1
+let running = false
+
+function updateFade() {
+  const hero = document.querySelector('.hero')
+  const reach = hero ? hero.offsetHeight + hero.offsetTop : height
+  const y = window.scrollY
+  fade = Math.max(0.22, 1 - Math.max(0, y - reach * 0.35) / (reach * 0.65))
+  canvas.style.opacity = fade.toFixed(3)
+}
+
 function animate(time) {
+  if (document.hidden) { running = false; return }
   for (const trail of trails) {
     for (let i = 0; i < STEPS_PER_FRAME; i++) advance(trail)
   }
@@ -128,14 +142,24 @@ function animate(time) {
   requestAnimationFrame(animate)
 }
 
+function start() {
+  if (running || reduceMotion || document.hidden) return
+  running = true
+  requestAnimationFrame(animate)
+}
+
+window.addEventListener('scroll', updateFade, { passive: true })
+document.addEventListener('visibilitychange', start)
+
 window.addEventListener('resize', () => {
   resize()
   if (reduceMotion) draw(0)
 })
 
 resize()
+updateFade()
 if (reduceMotion) draw(0)
-else requestAnimationFrame(animate)
+else start()
 
 // Experiments filter: show the pieces that lean toward one pole
 const filter = document.querySelector('.filter')
