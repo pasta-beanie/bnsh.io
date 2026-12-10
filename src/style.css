@@ -394,3 +394,13 @@ a:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; border-radius
 .about p.about-mail { margin-top: 14px; }
 .about p.about-mail a { font-size: 1.1rem; color: #f3f3f3; }
 .about #work-together { scroll-margin-top: 24px; }
+
+/* Code on GitHub: every public repo; longer names need a wider column */
+.work .code-list .code-name { width: 10.5rem; }
+.code-all { margin: 18px 0 0; font-size: .88rem; }
+.code-all a { color: #aaa; text-decoration: underline; text-decoration-color: #4a4a4a; text-underline-offset: 4px; }
+.code-all a:hover { color: #fff; }
+@media (max-width: 560px) {
+  .work .code-list li a { flex-direction: column; gap: 4px; }
+  .work .code-list .code-name { width: auto; }
+}

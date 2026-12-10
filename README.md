@@ -6,7 +6,7 @@ Source for [bnsh.io](https://bnsh.io): a small site of interactive experiments a
 
 | Path | Project |
 | --- | --- |
-| `/` | Homepage: a hero experiment (two copies of the Lorenz system; nudge one and watch them part), lead work (Neural Physarum and sonic-bin, with a 20-second radio excerpt on request), the experiments index with a pole filter, more selected work, "The map" (every piece on one science, art and technology triangle), more code and a Work together section |
+| `/` | Homepage: a hero experiment (two copies of the Lorenz system; nudge one and watch them part), lead work (Neural Physarum and sonic-bin, with a 20-second radio excerpt on request), the experiments index with a pole filter, more selected work, "The map" (every piece on one science, art and technology triangle), "Code on GitHub" (every public repo, newest first; update it by hand when a repo goes public) and a Work together section |
 | `/neural-physarum/` | Neural Physarum: a browser sketch of the swarm (synthetic signal only), then what drives it, the feedback loop, what was built, and methods, data credit and code |
 | `/about/` | About: bio, current work and links |
 | `/clock/` | Celestial Clock: sun, moon, seasons and planetary cycles on one live dial |
