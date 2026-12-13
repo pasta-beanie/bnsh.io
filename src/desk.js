@@ -1,47 +1,124 @@
-// bnsh.io homepage. Step 1: a still spike raster (the canvas goes live in step 3).
+// bnsh.io homepage: live spike raster, menu bar clock, Light/Dark toggle.
+
+// ---- Spike raster ----
+// 48 neurons fire sparsely. A shared excitability builds up slowly (faster when the pointer stirs
+// the network); when it tips over, most neurons fire together in a burst, sometimes a doublet,
+// then the network goes quiet and builds up again. Bursts are drawn in the accent colour.
 
 const canvas = document.getElementById('raster');
 const ctx = canvas.getContext('2d');
 const NEURONS = 48;
-const BURSTS = [0.12, 0.275, 0.29, 0.51, 0.68, 0.7, 0.87]; // burst times as a fraction of the window
+const COL = 3;            // px per time column
+const WINDOW_MS = 4000;   // the visible window is 4.0 s, as the axis says
+const HALF = 5;           // burst half-width, in columns
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function draw() {
+const rate = Array.from({ length: NEURONS }, () => 0.004 + Math.random() * 0.006);
+const boost = new Float32Array(NEURONS);
+let excite = Math.random() * 0.6;
+let burstAt = -1;   // columns since the current burst started, -1 when none
+let doublet = 0;    // columns until a second burst, 0 when none
+let w = 0, h = 0, cols = 0, colMs = 10, ink = '#000', accent = '#d9622b';
+
+// One time column: returns the y rows that fire, and whether this column is inside a burst core.
+function step() {
+  excite += 0.005 + Math.random() * 0.004; // about one burst every 1.5 s
+  if (doublet > 0 && --doublet === 0) burstAt = 0;
+  if (burstAt < 0 && excite > 1 && Math.random() < 0.05) {
+    burstAt = 0;
+    excite = 0;
+    if (Math.random() < 0.3) doublet = 4 * HALF;
+  }
+  let p0 = 0, core = false;
+  if (burstAt >= 0) {
+    const d = Math.abs(burstAt - HALF);
+    p0 = 0.5 * (1 - d / HALF);
+    core = d < 2;
+    if (++burstAt > 2 * HALF) burstAt = -1;
+  }
+  const fired = [];
+  for (let n = 0; n < NEURONS; n++) {
+    if (Math.random() < rate[n] + boost[n] + p0) fired.push(n);
+    boost[n] *= 0.97;
+  }
+  return { fired, core };
+}
+
+function drawColumn(x, { fired, core }) {
+  ctx.fillStyle = core ? accent : ink;
+  const rowH = h / NEURONS;
+  for (const n of fired) ctx.fillRect(x, Math.round(n * rowH + rowH / 2 - 1.5), 2, 3);
+}
+
+// Size the canvas and fill the whole window with history, so it never starts empty.
+function reset() {
   const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
   const css = getComputedStyle(document.documentElement);
-  const ink = css.getPropertyValue('--ink').trim();
-  const accent = css.getPropertyValue('--accent').trim();
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
+  ink = css.getPropertyValue('--ink').trim();
+  accent = css.getPropertyValue('--accent').trim();
+  cols = Math.max(1, Math.floor(w / COL));
+  colMs = WINDOW_MS / cols;
   ctx.clearRect(0, 0, w, h);
-  const rowH = h / NEURONS;
-  for (let n = 0; n < NEURONS; n++) {
-    const rate = 0.004 + rnd() * 0.006;
-    for (let x = 0; x < w; x += 3) {
-      const t = x / w;
-      let p = rate, inBurst = false;
-      for (const b of BURSTS) {
-        const d = Math.abs(t - b) * 1200; // distance in reference-width pixels
-        if (d < 14) p += 0.25 * (1 - d / 14);
-        if (d < 6) inBurst = true;
-      }
-      if (rnd() < p) {
-        ctx.fillStyle = inBurst ? accent : ink;
-        ctx.fillRect(x, Math.round(n * rowH + rowH / 2 - 1.5), 2, 3);
-      }
-    }
-  }
+  for (let c = 0; c < cols; c++) drawColumn(c * COL, step());
 }
 
-draw();
-new ResizeObserver(draw).observe(canvas);
+// Scroll left by n columns and draw n new ones at the right edge.
+function advance(n) {
+  const dpr = window.devicePixelRatio || 1;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(canvas, -Math.round(n * COL * dpr), 0);
+  ctx.restore();
+  for (let i = n; i > 0; i--) drawColumn((cols - i) * COL, step());
+}
 
-// Light/Dark toggle. The <head> script already set the class; this keeps the button in step and saves a choice.
+let last = 0, debt = 0, running = false, onScreen = true;
+function frame(t) {
+  if (!running) return;
+  debt += Math.min(t - (last || t), 250); // after a stall, catch up at most 250 ms
+  last = t;
+  const n = Math.floor(debt / colMs);
+  if (n > 0) { debt -= n * colMs; advance(Math.min(n, cols)); }
+  requestAnimationFrame(frame);
+}
+function play() {
+  const go = !still && onScreen && !document.hidden;
+  if (go && !running) { running = true; last = 0; requestAnimationFrame(frame); }
+  if (!go) running = false;
+}
+
+// Pointer: raise the firing rate of the rows near the cursor, and stir the network towards a burst.
+function nudge(e) {
+  const r = canvas.getBoundingClientRect();
+  const row = ((e.clientY - r.top) / r.height) * NEURONS;
+  for (let n = 0; n < NEURONS; n++) {
+    const d = Math.abs(n - row);
+    if (d < 4) boost[n] = Math.min(0.25, boost[n] + 0.05 * (1 - d / 4));
+  }
+  excite += 0.01;
+}
+canvas.addEventListener('pointermove', nudge);
+canvas.addEventListener('pointerdown', nudge);
+
+reset();
+new ResizeObserver(() => { if (canvas.clientWidth !== w) reset(); }).observe(canvas);
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; play(); }).observe(canvas);
+document.addEventListener('visibilitychange', play);
+
+// ---- Clock ----
+const clock = document.getElementById('clock');
+const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+tick();
+setInterval(tick, 5000);
+
+// ---- Light/Dark toggle ----
+// The <head> script already set the class; this keeps the button in step and saves a choice.
 const root = document.documentElement;
 const theme = document.getElementById('theme');
 const sync = () => theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
@@ -51,5 +128,5 @@ theme.addEventListener('click', () => {
   root.className = next;
   try { localStorage.setItem('theme', next); } catch (e) {}
   sync();
-  draw();
+  reset();
 });
