@@ -29,7 +29,7 @@
     <nav>
       <a class="brand" href="../"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
       <div class="nav-actions">
-        <a class="nav-contact" href="mailto:benj.chiasson@gmail.com">Contact</a>
+        <a class="nav-contact" href="/#contact">Work together</a>
         <button id="toggle-panel" type="button" aria-expanded="true" aria-controls="panel">Hide controls</button>
       </div>
     </nav>
@@ -122,7 +122,7 @@
           <canvas id="spread-plot" aria-label="Distance between trajectories over time, log scale"></canvas>
           <figcaption>Distance between trajectories over time (log scale). A straight climb means exponential divergence.</figcaption>
         </figure>
-        <p class="hint">Drag to rotate · scroll to zoom</p>
+        <p class="hint">Drag to rotate<span class="on-fine"> · scroll to zoom</span></p>
       </section>
       <details class="case-study"><summary>About this project</summary><dl><dt>What</dt><dd>An interactive Lorenz attractor. Launch up to 16 trajectories a hair apart, change σ, ρ and β, and watch them fall onto the same butterfly and then tear away from each other.</dd><dt>Why</dt><dd>Sensitive dependence on initial conditions is easy to state and hard to feel. Making it something you can poke turns the idea into an experience.</dd><dt>How</dt><dd>Each trajectory is integrated with a fourth-order Runge–Kutta solver and drawn through a small hand-rolled 3D projection you can rotate and zoom. A live plot tracks the distance between trajectories on a log scale, where a straight climb means exponential divergence.</dd><dt>Built with</dt><dd>JavaScript and Canvas 2D, with no libraries.</dd><dt>Where it sits</dt><dd class="case-sits"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="44.0" cy="44.0" r="7"/></svg><span>Leans science and art, on a triangle of science, art and technology. <a href="/#work">See the rest of the work</a>.</span></dd></dl></details>
 <nav class="pager" aria-label="More experiments"><a href="../clock/" rel="prev">← Celestial Clock</a><a class="pager-all" href="../">All projects</a><a href="../chaotic-characters/" rel="next">Chaotic Characters →</a></nav>
