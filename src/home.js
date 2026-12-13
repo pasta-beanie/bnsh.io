@@ -282,6 +282,7 @@ function runField() {
       render()
       ready = true
       stage.classList.add('on')
+      stage.parentElement.classList.add('field-on')
       document.querySelector('#f-still').hidden = !reduceMotion
       playBtn.hidden = burstBtn.hidden = false
       setPlaying(!reduceMotion)

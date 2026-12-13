@@ -1,7 +1,8 @@
 /* Homepage only: the swarm in the first screen, then one room per piece. Shared basics live in style.css. */
 .home { --line: #262626; }
 .home [hidden] { display: none !important; }
-html:has(body.home) { scroll-padding-top: 76px; }
+/* Jumps are instant: on a long page a smooth scroll is a wait, not a cue */
+html:has(body.home) { scroll-padding-top: 88px; scroll-behavior: auto; }
 .home :focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; }
 .home .skip { position: fixed; z-index: 30; }
 
@@ -33,11 +34,14 @@ html:has(body.home) { scroll-padding-top: 76px; }
 .o-inst { --x: 93%; --y: 47%; }
 .o-comm { --x: 60%; --y: 80%; }
 
-.home .hero-text { position: absolute; left: 6%; bottom: 8%; width: min(31rem, 38%); padding: 6px 0; pointer-events: none; }
+.home .hero-text { position: absolute; z-index: 2; left: 6%; bottom: 8%; width: min(31rem, 38%); padding: 6px 0; pointer-events: none; }
 .hero-text a { pointer-events: auto; }
 .home .hero .byline { margin: 0 0 18px !important; }
 .home h1 { font-size: clamp(1.9rem, 3vw, 2.7rem); line-height: 1.08; letter-spacing: -.035em; font-weight: 500; margin: 0 0 18px; text-wrap: balance; }
 .home .hero p.how { max-width: none; color: #b0b0b0; font-size: .95rem; line-height: 1.65; margin: 0 0 22px; }
+/* The line describes the field, so it arrives with the field; without one it never claims a swarm */
+.home .hero p.how { visibility: hidden; }
+.home .hero.field-on p.how { visibility: visible; }
 .how a { color: #eee; text-decoration: underline; text-decoration-color: #666; text-underline-offset: 4px; }
 .touch { display: none; }
 
@@ -48,7 +52,8 @@ html:has(body.home) { scroll-padding-top: 76px; }
 
 /* Rooms: one piece per row, image large, label beside it like a wall card */
 .rooms { padding: 110px 0 40px; }
-.room { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px 52px; align-items: center; margin-bottom: 110px; }
+.room { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px 52px; align-items: start; margin-bottom: 110px; }
+.rooms .room:last-child { margin-bottom: 40px; }
 .room-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
 .room-flip .plate { order: 2; }
 .plate { display: block; border-radius: 6px; overflow: hidden; background: #0d0f12; }
@@ -63,14 +68,16 @@ html:has(body.home) { scroll-padding-top: 76px; }
 .rooms .links a:hover { color: #fff; text-decoration-color: #ddd; }
 .rooms .links a.go { color: #f0f0f0; text-decoration-color: #888; }
 .rooms .links a.go::after { content: " →"; }
-.rooms .label p.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
-.ask strong { color: #f0f0f0; font-weight: 500; font-size: 1rem; }
-.ask span { flex-basis: 100%; order: 1; color: #8c8c8c; font-size: .86rem; margin-bottom: 10px; }
-.ask strong { order: 0; flex-basis: 100%; }
-.ask .btn { order: 2; min-height: 40px; font-size: .88rem; }
 
-/* Text-led rooms, side by side until their images exist */
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 52px; border-top: 1px solid var(--line); padding-top: 44px; }
+/* The audiovisual room: the channel on the left, its current study on the right as a wall card */
+.room-av { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding-top: 44px; border-top: 1px solid var(--line); }
+.study { padding: 26px 30px 24px; border-left: 1px solid #3a3a3a; }
+.study .kind { color: #8c8c8c; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+.study h4 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; margin: 0 0 12px; }
+.study > p:not(.kind) { color: #b5b5b5; line-height: 1.65; font-size: .95rem; margin: 0 0 22px; max-width: 54ch; }
+.spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.spec dt { color: #8c8c8c; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.spec dd { margin: 0; color: #ddd; font-size: .9rem; }
 
 /* Neuroscience and engineering */
 .research { padding: 70px 0 30px; border-top: 1px solid var(--line); }
@@ -81,13 +88,19 @@ html:has(body.home) { scroll-padding-top: 76px; }
 .rows a:hover strong { text-decoration: underline; text-decoration-color: #666; text-underline-offset: 4px; }
 
 /* Studies: smaller plates */
-.studies { padding: 60px 0 80px; }
-.studies ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
-.studies a { display: block; border-radius: 4px; }
-.studies img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid #222; margin-bottom: 12px; opacity: .85; transition: opacity .3s; }
-.studies a:hover img { opacity: 1; }
-.studies strong { display: block; color: #eee; font-weight: 500; }
-.studies span { display: block; color: #9a9a9a; font-size: .86rem; line-height: 1.5; margin-top: 4px; }
+.studies { padding: 30px 0 70px; }
+.studies ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid #1f1f1f; }
+.studies a { display: block; padding: 12px 0; }
+.studies strong { display: block; color: #ddd; font-weight: 500; font-size: .92rem; }
+.studies strong::after { content: " →"; color: #555; }
+.studies a:hover strong::after { color: #ddd; }
+.studies span { display: block; color: #8c8c8c; font-size: .82rem; line-height: 1.45; margin-top: 3px; }
+
+/* Work together: each offer has its own place and its own email */
+.home .offers li { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.home .offers li span { margin-bottom: 14px; }
+.home .offers .btn { min-height: 40px; font-size: .88rem; margin-top: auto; }
+.home .offers li:target strong { text-decoration: underline; text-decoration-color: #888; text-underline-offset: 5px; }
 
 .home footer { padding: 0 0 40px; }
 
@@ -95,7 +108,8 @@ html:has(body.home) { scroll-padding-top: 76px; }
 @media (max-width: 700px) {
   .home nav.top { padding: 10px 5%; }
   .home .nav-links a.wide-only { display: none; }
-  .home .hero { height: auto; min-height: 0; max-height: none; overflow: visible; padding-top: 64px; }
+  .home .hero { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; overflow: visible; padding-top: 64px; }
+  .stage { order: -1; }
   .stage { position: relative; inset: auto; height: 50svh; min-height: 340px; }
   .offer { gap: 16px; }
   .offer strong { font-size: 1.1rem; }
@@ -110,17 +124,18 @@ html:has(body.home) { scroll-padding-top: 76px; }
   .home .hero p.how { font-size: .88rem; line-height: 1.55; margin: 0; }
   .mouse { display: none; } .touch { display: inline; }
   .home .hero-links { display: none; }
-  .field-panel { position: static; justify-content: flex-start; max-width: none; padding: 12px 5% 0; }
-  .home .hero p.field-still { text-align: left; }
+  .field-panel { right: 3%; bottom: 2%; max-width: 12rem; gap: 6px; }
+  .field-panel button { min-height: 32px; padding: 0 12px; }
   .home .dock { display: flex; gap: 10px; position: fixed; z-index: 20; inset: auto 0 0 0; padding: 12px 5% calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#09090900, #090909 35%); }
   .dock .btn { flex: 1; justify-content: center; min-height: 48px; font-size: .95rem; }
   .dock .btn-quiet { color: #ececec; }
   .home main > :not(.hero) { width: 90%; }
   .home footer { padding-bottom: 100px; }
   .rooms { padding-top: 64px; }
-  .room, .room-flip, .pair, .rows { grid-template-columns: 1fr; }
+  .room, .room-flip, .room-av, .rows, .spec { grid-template-columns: 1fr; }
+  .study { padding: 20px 0 0; border-left: 0; border-top: 1px solid #3a3a3a; }
+  .studies ul { grid-template-columns: 1fr; }
   .room { margin-bottom: 72px; gap: 22px; }
   .room-flip .plate { order: 0; }
-  .studies ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .stage canvas, .studies img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stage canvas { transition: none; } }

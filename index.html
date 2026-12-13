@@ -33,35 +33,37 @@
       </div>
     </nav>
 
+    <!-- Phone only: Work and Work together under the thumb (first in tab order after the nav) -->
+    <nav class="dock" aria-label="Quick links"><a class="btn" href="#work">Work</a><a class="btn btn-quiet" href="#contact">Work together</a></nav>
+
     <main id="content">
       <!-- First screen: a homepage variant of Neural Physarum. The three food sources are the three offers. -->
       <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-text" data-void>
+          <p class="byline">Neuroscientist and creative technologist · London</p>
+          <h1 id="hero-title">Ben Chiasson builds complex systems you can see, hear and play with.</h1>
+          <p class="how">A homepage variant of <a href="/neural-physarum/">Neural Physarum</a>, growing toward the three kinds of work I take on. <span class="mouse">Your pointer feeds it too.</span><span class="touch">Tap the field to feed it too.</span></p>
+          <p class="hero-links"><a class="btn" href="#work">See the work</a><a class="btn btn-quiet" href="#contact">Work together</a></p>
+        </div>
+
         <div class="stage" tabindex="0" role="group" aria-label="A slime-mould swarm growing a network between three food sources. Arrow keys move a fourth food source of your own.">
           <canvas aria-hidden="true"></canvas>
           <a class="offer o-live" href="#live"><span class="dot"></span><span class="label" data-void><strong>Live audiovisual sets</strong><small>Sound and image from one system, played live.</small></span></a>
           <a class="offer o-inst flip" href="#installations"><span class="dot"></span><span class="label" data-void><strong>Interactive installations</strong><small>Pieces people change by being there.</small></span></a>
           <a class="offer o-comm" href="#commissions"><span class="dot"></span><span class="label" data-void><strong>Creative commissions</strong><small>A system built for your brief.</small></span></a>
-        </div>
-
-        <div class="hero-text" data-void>
-          <p class="byline">Neuroscientist and creative technologist · London</p>
-          <h1 id="hero-title">Ben Chiasson builds complex systems you can see, hear and play with.</h1>
-          <p class="how">This field is a homepage variant of <a href="/neural-physarum/">Neural Physarum</a>: a slime-mould swarm growing a network between three food sources, one for each kind of work I take on. <span class="mouse">Your pointer is a fourth.</span><span class="touch">Tap the field to place a fourth.</span></p>
-          <p class="hero-links"><a class="btn" href="#work">See the work</a><a class="btn btn-quiet" href="#contact">Work together</a></p>
-        </div>
-
-        <div class="field-panel" data-void>
-          <p id="f-still" class="field-still" hidden>Motion is off, so this is one grown frame. Play runs it.</p>
-          <button id="f-burst" type="button" hidden>Burst</button>
-          <button id="f-play" type="button" hidden>Pause</button>
+          <div class="field-panel" data-void>
+            <p id="f-still" class="field-still" hidden>Motion is off. Play runs it.</p>
+            <button id="f-burst" type="button" hidden>Burst</button>
+            <button id="f-play" type="button" hidden>Pause</button>
+          </div>
         </div>
       </section>
 
-      <!-- The rooms: one piece each, the offer it shows beside it -->
+      <!-- The rooms: one piece each -->
       <section id="work" class="rooms" aria-labelledby="lead">
         <h2 id="lead" class="eyebrow">Work</h2>
 
-        <article id="commissions" class="room">
+        <article id="sonic-bin" class="room">
           <a class="plate" href="./sonic-bin/" tabindex="-1" aria-hidden="true"><img src="/rooms/sonic-bin.jpg" alt="" width="1200" height="540" loading="lazy" decoding="async" /></a>
           <div class="label">
             <p class="kind">Generative music · Cybernetics · Raspberry Pi</p>
@@ -73,42 +75,38 @@
             </div>
             <p id="sb-status" class="sb-status" aria-live="polite">Sound plays only when you press. It is the newest four from the Pi, rendered in the last few hours.</p>
             <p class="links"><a class="go" href="./sonic-bin/">Tune in and vote</a><a href="https://github.com/pasta-beanie/sonic-bin#readme">How it works</a><a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></p>
-            <p class="ask"><strong>Creative commissions</strong><span>A system built for your brief, from first sketch to running hardware.</span><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Creative%20commission">Ask about a commission</a></p>
           </div>
         </article>
 
-        <article id="installations" class="room room-flip">
+        <article id="neural-physarum" class="room room-flip">
           <a class="plate" href="./neural-physarum/" tabindex="-1" aria-hidden="true"><img src="/rooms/neural-physarum.jpg" alt="" width="1440" height="805" loading="lazy" decoding="async" /></a>
           <div class="label">
             <p class="kind">Generative system · Neural data · GPU</p>
             <h3><a href="./neural-physarum/">Neural Physarum</a></h3>
             <p>Half a million slime-mould agents on the GPU, steered by neural activity: either a synthetic signal or spikes recorded from a human brain organoid. The swarm measures its own density and feeds that back, turning the signal's influence up or down.</p>
             <p class="links"><a class="go" href="./neural-physarum/">See the swarm and how it works</a><a href="./neural-physarum/#methods">Methods and data</a><a href="https://github.com/pasta-beanie/neural_physarum">Code ↗</a></p>
-            <p class="ask"><strong>Interactive installations</strong><span>Pieces people change by being there: data, motion, sound.</span><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Interactive%20installation">Ask about an installation</a></p>
           </div>
         </article>
 
-        <div class="pair">
-          <article id="live" class="room-text">
-            <!-- Image slot: when a cleared still or silent loop from a set exists (with venue, date and credit if wanted), put it here as <a class="plate">…</a> above the label. -->
-            <div class="label">
-              <p class="kind">Live</p>
-              <h3>Live audiovisual sets</h3>
-              <p>Generative audiovisual pieces built in TouchDesigner and GLSL, where sound and image come from the same system, played live.</p>
-              <p class="links"><a href="https://www.instagram.com/bnsh_av/">@bnsh_av on Instagram ↗</a><a href="https://www.youtube.com/@bnsh_av">YouTube ↗</a></p>
-              <p class="ask"><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Live%20audiovisual%20set">Ask about a live set</a></p>
-            </div>
-          </article>
-
-          <article id="dispersion" class="room-text">
-            <!-- Image slot: when a Dispersion render exists (exported from dispersion.toe), put it here as <figure class="plate">…</figure> above the label. -->
-            <div class="label">
-              <p class="kind">Optical study · TouchDesigner · GLSL · In progress</p>
-              <h3>Dispersion</h3>
-              <p>One white light and one faceted crystal of strontium titanate. Nothing is coloured: every colour comes from each wavelength bending by a slightly different angle. Camera and crystal are still; only the light sweeps.</p>
-            </div>
-          </article>
-        </div>
+        <article id="bnsh-av" class="room room-av">
+          <div class="label">
+            <p class="kind">Audiovisual art · TouchDesigner · GLSL</p>
+            <h3>@bnsh_av</h3>
+            <p>Generative audiovisual pieces built in TouchDesigner and GLSL, where sound and image come from the same system.</p>
+            <p class="links"><a href="https://www.instagram.com/bnsh_av/">Instagram ↗</a><a href="https://www.youtube.com/@bnsh_av">YouTube ↗</a></p>
+          </div>
+          <div id="dispersion" class="study">
+            <!-- Image slot: when a Dispersion render exists (exported from dispersion.toe), put it here as <figure class="plate">…</figure> above the text. -->
+            <p class="kind">Current study · In progress</p>
+            <h4>Dispersion</h4>
+            <p>One white light and one faceted crystal of strontium titanate. Nothing is coloured: every colour comes from each wavelength bending by a slightly different angle. Camera and crystal are still; only the light sweeps.</p>
+            <dl class="spec">
+              <div><dt>Light</dt><dd>One white source</dd></div>
+              <div><dt>Crystal</dt><dd>Strontium titanate, 46 facets</dd></div>
+              <div><dt>Colour</dt><dd>Refraction only</dd></div>
+            </dl>
+          </div>
+        </article>
       </section>
 
       <section id="research" class="research" aria-labelledby="research-title">
@@ -122,21 +120,21 @@
       </section>
 
       <section id="studies" class="studies" aria-labelledby="studies-title">
-        <h2 id="studies-title" class="eyebrow">Studies to play with</h2>
+        <h2 id="studies-title" class="eyebrow">Smaller studies to play with</h2>
         <ul>
-          <li><a href="./clock/"><img src="/thumbs/clock.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /><strong>Celestial Clock</strong><span>Sun, moon, seasons and planets on one live dial.</span></a></li>
-          <li><a href="./lorenz/"><img src="/thumbs/lorenz.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /><strong>The Lorenz Attractor</strong><span>Nudge the initial conditions and watch chaos unfold.</span></a></li>
-          <li><a href="./chaotic-characters/"><img src="/thumbs/chaotic-characters.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /><strong>Chaotic Characters</strong><span>A script that never existed, written by logistic maps.</span></a></li>
-          <li><a href="./sacred-geometry/"><img src="/thumbs/sacred-geometry.jpg" alt="" width="720" height="378" loading="lazy" decoding="async" /><strong>Flower, Star &amp; Cube</strong><span>Sacred geometry drifting on Perlin noise.</span></a></li>
+          <li><a href="./clock/"><strong>Celestial Clock</strong><span>Sun, moon, seasons and planets on one live dial.</span></a></li>
+          <li><a href="./lorenz/"><strong>The Lorenz Attractor</strong><span>Nudge the initial conditions and watch chaos unfold.</span></a></li>
+          <li><a href="./chaotic-characters/"><strong>Chaotic Characters</strong><span>A script that never existed, written by logistic maps.</span></a></li>
+          <li><a href="./sacred-geometry/"><strong>Flower, Star &amp; Cube</strong><span>Sacred geometry drifting on Perlin noise.</span></a></li>
         </ul>
       </section>
 
       <section id="contact" class="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">Work together</h2>
         <ul class="offers">
-          <li><strong>Live audiovisual sets</strong><span>Sound and image from one system, played live.</span></li>
-          <li><strong>Interactive installations</strong><span>Pieces people change by being there: data, motion, sound.</span></li>
-          <li><strong>Creative commissions</strong><span>A system built for your brief, from first sketch to running hardware.</span></li>
+          <li id="live"><strong>Live audiovisual sets</strong><span>Sound and image from one system, played live.</span><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Live%20audiovisual%20set">Ask about a live set</a></li>
+          <li id="installations"><strong>Interactive installations</strong><span>Pieces people change by being there: data, motion, sound.</span><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Interactive%20installation">Ask about an installation</a></li>
+          <li id="commissions"><strong>Creative commissions</strong><span>A system built for your brief, from first sketch to running hardware.</span><a class="btn btn-quiet" href="mailto:benj.chiasson@gmail.com?subject=Creative%20commission">Ask about a commission</a></li>
         </ul>
         <p class="contact-mail"><a href="mailto:benj.chiasson@gmail.com?subject=Working%20together">benj.chiasson@gmail.com</a></p>
         <p class="contact-also">Also open to research engineering roles in labs, especially where neuroscience, data or sound are involved. <a href="/about/">Background on About</a></p>
@@ -150,9 +148,6 @@
 
       <footer>© Ben Chiasson · <a href="/about/">About</a> · <a href="#contact">Work together</a> · <a href="mailto:benj.chiasson@gmail.com">Email</a></footer>
     </main>
-
-    <!-- Phone only: Work and Work together under the thumb -->
-    <nav class="dock" aria-label="Quick links"><a class="btn" href="#work">Work</a><a class="btn btn-quiet" href="#contact">Work together</a></nav>
 
     <script type="module" src="/src/home.js"></script>
   </body>
