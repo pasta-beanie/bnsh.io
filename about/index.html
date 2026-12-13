@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090909" />
     <meta name="description" content="About Ben Chiasson: neuroscientist and creative technologist working where science, art and technology pull against each other." />
     <title>About · Ben Chiasson</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -20,75 +25,95 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ben Chiasson", "url": "https://bnsh.io/", "jobTitle": "Neuroscientist and creative technologist", "description": "Neuroscientist and creative technologist in London, making interactive work in the tension between science, art and technology.", "address": {"@type": "PostalAddress", "addressLocality": "London", "addressCountry": "GB"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "City, University of London"}, "knowsAbout": ["Neuroscience", "EEG", "Creative technology", "Generative art", "TouchDesigner", "GLSL", "Python", "JavaScript", "Generative music", "Data visualisation"], "sameAs": ["https://www.linkedin.com/in/benchssn/", "https://github.com/pasta-beanie", "https://www.instagram.com/bnsh_av/", "https://www.youtube.com/@bnsh_av"]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <canvas id="field" aria-hidden="true"></canvas>
 
-    <main>
-      <nav>
-        <a class="brand" href="/"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-        <div class="nav-links">
-          <a href="/#lead">Work</a>
-          <a class="nav-cta" href="#work-together">Work together</a>
-        </div>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
       </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
 
-      <section id="content" class="about">
-        <p class="byline">About</p>
-        <h1>Ben Chiasson is a neuroscientist and creative technologist in London.</h1>
+    <main class="desk">
+      <div class="desk-inner">
+        <article id="content" class="win prose">
+          <div class="bar"><span class="cbox"></span><h1>About Ben Chiasson</h1><span class="zbox"></span></div>
+          <div class="prose-body">
+            <p class="lead-h">Ben Chiasson is a neuroscientist and creative technologist in London.</p>
 
-        <p>I work where science, art and technology pull against each other. My background is in clinical research, including EEG work at the Centre for Psychedelic Research at Imperial College London, and I hold an MSc in Clinical, Social and Cognitive Neuroscience from City, University of London, awarded with Distinction.</p>
+    <p>I work where science, art and technology pull against each other. My background is in clinical research, including EEG work at the Centre for Psychedelic Research at Imperial College London, and I hold an MSc in Clinical, Social and Cognitive Neuroscience from City, University of London, awarded with Distinction.</p>
 
-        <p>I now work full time as a creative technologist, building interactive pieces that make complex systems something you can see, hear and play with: chaotic attractors, astronomical cycles, neural data and generative sound. In 2027 I start the MSc in Engineering for Biomedical Sciences at Imperial.</p>
+    <p>I now work full time as a creative technologist, building interactive pieces that make complex systems something you can see, hear and play with: chaotic attractors, astronomical cycles, neural data and generative sound. In 2027 I start the MSc in Engineering for Biomedical Sciences at Imperial.</p>
 
-        <h2>Background</h2>
-        <ul>
-          <li><strong>Neuroscience</strong>: MSc in Clinical, Social and Cognitive Neuroscience, City, University of London (Distinction).</li>
-          <li><strong>Clinical research</strong>: EEG work at the Centre for Psychedelic Research, Imperial College London.</li>
-          <li><strong>Research engineering</strong>: reproducible EEG analysis, real-time neural data pipelines over OSC, and GPU simulation. See <a href="/neural-physarum/">Neural Physarum</a> and the <a href="https://github.com/pasta-beanie/propofol-eeg">propofol sedation EEG analysis</a>.</li>
-        </ul>
+    <h2>Background</h2>
+    <ul>
+      <li><strong>Neuroscience</strong>: MSc in Clinical, Social and Cognitive Neuroscience, City, University of London (Distinction).</li>
+      <li><strong>Clinical research</strong>: EEG work at the Centre for Psychedelic Research, Imperial College London.</li>
+      <li><strong>Research engineering</strong>: reproducible EEG analysis, real-time neural data pipelines over OSC, and GPU simulation. See <a href="/neural-physarum/">Neural Physarum</a> and the <a href="https://github.com/pasta-beanie/propofol-eeg">propofol sedation EEG analysis</a>.</li>
+    </ul>
 
-        <h2>Practice</h2>
-        <p>Science measures. Art feels. Technology makes. Most work picks one and borrows from the other two. I try to keep all three under load at once: a piece has to stay true to its data or model, it has to reach someone who doesn't care about the maths, and it has to run live on real hardware. The interesting decisions happen where those demands disagree: when the accurate version is the less beautiful one, or the beautiful one won't run in real time.</p>
-        <p>Most project pages place their piece on a small triangle with science at the top, art on the left and technology on the right, to show which way it leans.</p>
+    <h2>Practice</h2>
+    <p>Science measures. Art feels. Technology makes. Most work picks one and borrows from the other two. I try to keep all three under load at once: a piece has to stay true to its data or model, it has to reach someone who doesn't care about the maths, and it has to run live on real hardware. The interesting decisions happen where those demands disagree: when the accurate version is the less beautiful one, or the beautiful one won't run in real time.</p>
+    <p>Most project pages place their piece on a small triangle with science at the top, art on the left and technology on the right, to show which way it leans.</p>
 
-        <h2>Current work</h2>
-        <ul>
-          <li><strong><a href="/neural-physarum/">Neural Physarum</a></strong>: a GPU slime-mould swarm steered by a synthetic neural signal or recorded organoid spikes, with a software feedback loop.</li>
-          <li><strong><a href="/sonic-bin/">sonic-bin</a></strong>: an algorithmic music system in Python, drawing on Ryoji Ikeda, Pure Data and cybernetics.</li>
-          <li><strong>Modular data visualisation</strong>: a reusable TouchDesigner system for turning data streams into live visuals.</li>
-          <li><strong>@bnsh_av</strong>: generative audiovisual art, published on Instagram and YouTube.</li>
-        </ul>
+    <h2>Current work</h2>
+    <ul>
+      <li><strong><a href="/neural-physarum/">Neural Physarum</a></strong>: a GPU slime-mould swarm steered by a synthetic neural signal or recorded organoid spikes, with a software feedback loop.</li>
+      <li><strong><a href="/sonic-bin/">sonic-bin</a></strong>: an algorithmic music system in Python, drawing on Ryoji Ikeda, Pure Data and cybernetics.</li>
+      <li><strong>Modular data visualisation</strong>: a reusable TouchDesigner system for turning data streams into live visuals.</li>
+      <li><strong>@bnsh_av</strong>: generative audiovisual art, published on Instagram and YouTube.</li>
+    </ul>
 
-        <h2>Tools</h2>
-        <ul>
-          <li>TouchDesigner, GLSL, JavaScript, Python, Flask, Arduino, OSC</li>
-          <li>EEG acquisition and analysis, clinical research methods</li>
-        </ul>
+    <h2>Tools</h2>
+    <ul>
+      <li>TouchDesigner, GLSL, JavaScript, Python, Flask, Arduino, OSC</li>
+      <li>EEG acquisition and analysis, clinical research methods</li>
+    </ul>
 
-        <h2 id="work-together">Work together</h2>
-        <ul>
-          <li><strong>Live audiovisual sets</strong>: sound and image from one system, played live.</li>
-          <li><strong>Interactive installations</strong>: pieces people change by being there.</li>
-          <li><strong>Creative commissions</strong>: a system built for your brief, from first sketch to running hardware.</li>
-          <li>Also open to creative technology roles in studios and agencies, and research engineering roles in labs, especially where neuroscience, data or sound are involved.</li>
-        </ul>
-        <p class="about-mail"><a href="mailto:benj.chiasson@gmail.com?subject=Working%20together">Email benj.chiasson@gmail.com</a></p>
+    <h2 id="work-together">Work together</h2>
+    <ul>
+      <li><strong>Live audiovisual sets</strong>: sound and image from one system, played live.</li>
+      <li><strong>Interactive installations</strong>: pieces people change by being there.</li>
+      <li><strong>Creative commissions</strong>: a system built for your brief, from first sketch to running hardware.</li>
+      <li>Also open to creative technology roles in studios and agencies, and research engineering roles in labs, especially where neuroscience, data or sound are involved.</li>
+    </ul>
+    <p class="about-mail"><a href="mailto:benj.chiasson@gmail.com?subject=Working%20together">Email benj.chiasson@gmail.com</a></p>
 
-        <h2>Elsewhere</h2>
-        <ul>
-          <li><a href="mailto:benj.chiasson@gmail.com">Email</a></li>
-          <li><a href="https://www.linkedin.com/in/benchssn/" rel="me">LinkedIn</a></li>
-          <li><a href="https://github.com/pasta-beanie" rel="me">GitHub</a></li>
-          <li><a href="https://www.instagram.com/bnsh_av/" rel="me">Instagram (@bnsh_av)</a></li>
-          <li><a href="https://www.youtube.com/@bnsh_av" rel="me">YouTube (@bnsh_av)</a></li>
-        </ul>
-      </section>
+    <h2>Elsewhere</h2>
+    <ul>
+      <li><a href="mailto:benj.chiasson@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/benchssn/" rel="me">LinkedIn</a></li>
+      <li><a href="https://github.com/pasta-beanie" rel="me">GitHub</a></li>
+      <li><a href="https://www.instagram.com/bnsh_av/" rel="me">Instagram (@bnsh_av)</a></li>
+      <li><a href="https://www.youtube.com/@bnsh_av" rel="me">YouTube (@bnsh_av)</a></li>
+    </ul>
+          </div>
+        </article>
 
-      <footer>© Ben Chiasson · <a href="/">Work</a> · <a href="#work-together">Work together</a></footer>
+        <footer class="foot">
+          <span>© 2026 Ben Chiasson</span><a href="https://www.instagram.com/bnsh_av/">Instagram</a><a href="https://www.youtube.com/@bnsh_av">YouTube</a><a href="https://github.com/pasta-beanie">GitHub</a><a href="https://www.linkedin.com/in/benchssn/">LinkedIn</a>
+        </footer>
+      </div>
     </main>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>

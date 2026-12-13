@@ -1,4 +1,4 @@
-// bnsh.io homepage: live spike raster, menu bar clock, Light/Dark toggle.
+// bnsh.io homepage: live spike raster, radio dialog, Get in touch. Clock and toggle are in mac.js.
 
 // ---- Spike raster ----
 // 48 neurons fire sparsely. A shared excitability builds up slowly (faster when the pointer stirs
@@ -111,12 +111,6 @@ new ResizeObserver(() => { if (canvas.clientWidth !== w) reset(); }).observe(can
 new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; play(); }).observe(canvas);
 document.addEventListener('visibilitychange', play);
 
-// ---- Clock ----
-const clock = document.getElementById('clock');
-const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
-tick();
-setInterval(tick, 5000);
-
 // ---- sonic-bin radio ----
 // The same Pi the radio page uses (sonic-bin/main.js): radio.json lists the fours on air, newest
 // first, and each four's MP3 sits at /fours/<id>.mp3. This plays them one after another, no crossfade.
@@ -192,16 +186,4 @@ form.addEventListener('change', setMail);
 form.addEventListener('submit', (e) => e.preventDefault());
 setMail();
 
-// ---- Light/Dark toggle ----
-// The <head> script already set the class; this keeps the button in step and saves a choice.
-const root = document.documentElement;
-const theme = document.getElementById('theme');
-const sync = () => theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
-sync();
-theme.addEventListener('click', () => {
-  const next = root.classList.contains('dark') ? 'light' : 'dark';
-  root.className = next;
-  try { localStorage.setItem('theme', next); } catch (e) {}
-  sync();
-  reset();
-});
+document.addEventListener('themechange', reset); // redraw the raster in the new colours

@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090909" />
     <meta name="description" content="Ben Chiasson, neuroscientist and creative technologist. Interactive experiments in neuroscience, dynamic systems, data and sound." />
     <title>Not found · bnsh.io</title>
     <meta name="robots" content="noindex" />
@@ -18,38 +23,62 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
   </head>
-  <body class="notfound">
+  <body>
     <a class="skip" href="#content">Skip to content</a>
-    <canvas id="field" aria-hidden="true"></canvas>
 
-    <main>
-      <nav>
-        <a class="brand" href="/"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-        <a href="/#contact">Work together</a>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
       </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
 
-      <section id="content" class="hero">
-        <h1>Lost in phase space.</h1>
-        <p>This page doesn’t exist, or it drifted somewhere else. Try one of these instead.</p>
-      </section>
+    <main class="desk">
+      <div class="desk-inner">
+        <section id="content" class="win dialog">
+          <div class="dialog-in lost">
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" shape-rendering="crispEdges"><path d="M20 3L37 36H3z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><path d="M20 14v12M20 30v3" stroke="var(--ink)" stroke-width="3"/></svg>
+            <div>
+              <h1>Lost in phase space.</h1>
+              <p>This page doesn’t exist, or it drifted somewhere else. Try one of these instead.</p>
+              <ul>
+                <li><a href="/">Home</a>: all projects</li>
+                <li><a href="/about/">About</a>: who made this</li>
+                <li><a href="/neural-physarum/">Neural Physarum</a>: a slime-mould swarm steered by neural activity</li>
+                <li><a href="/clock/">Celestial Clock</a>: sun, moon, seasons and planets on one live dial</li>
+                <li><a href="/lorenz/">The Lorenz Attractor</a>: nudge the initial conditions, watch chaos unfold</li>
+                <li><a href="/chaotic-characters/">Chaotic Characters</a>: a script that never existed, written by chaos</li>
+                <li><a href="/sacred-geometry/">Flower, Star &amp; Cube</a>: sacred geometry drifting on Perlin noise</li>
+                <li><a href="/sonic-bin/">sonic-bin radio</a>: evolving sound organisms: listen, vote, vote on what breeds next</li>
+              </ul>
+              <p class="lost-btns"><a href="/" class="btn def">Go home</a></p>
+            </div>
+          </div>
+        </section>
 
-      <section class="work">
-        <ul>
-          <li><a href="/">Home</a>: all projects</li>
-          <li><a href="/about/">About</a>: who made this</li>
-          <li><a href="/neural-physarum/">Neural Physarum</a>: a slime-mould swarm steered by neural activity</li>
-          <li><a href="/clock/">Celestial Clock</a>: sun, moon, seasons and planets on one live dial</li>
-          <li><a href="/lorenz/">The Lorenz Attractor</a>: nudge the initial conditions, watch chaos unfold</li>
-          <li><a href="/chaotic-characters/">Chaotic Characters</a>: a script that never existed, written by chaos</li>
-          <li><a href="/sacred-geometry/">Flower, Star &amp; Cube</a>: sacred geometry drifting on Perlin noise</li>
-          <li><a href="/sonic-bin/">sonic-bin radio</a>: evolving sound organisms: listen, vote, kick them out</li>
-        </ul>
-      </section>
-
-      <footer>© Ben Chiasson · <a href="/about/">About</a> · <a href="/#contact">Work together</a></footer>
+        <footer class="foot">
+          <span>© 2026 Ben Chiasson</span><a href="https://www.instagram.com/bnsh_av/">Instagram</a><a href="https://www.youtube.com/@bnsh_av">YouTube</a><a href="https://github.com/pasta-beanie">GitHub</a><a href="https://www.linkedin.com/in/benchssn/">LinkedIn</a>
+        </footer>
+      </div>
     </main>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>
