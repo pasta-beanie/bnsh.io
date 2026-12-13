@@ -177,6 +177,21 @@ audio.addEventListener('error', () => { if (audio.src) { four = null; show(); pl
 loadFours().then(() => { four = fours[0] || null; show(); });
 setInterval(() => { if (!document.hidden && four) show(); }, 30000); // keep "bred N minutes ago" true
 
+// ---- Get in touch ----
+// A mailto with the picked service in the subject. The address is put together here, not written in
+// the HTML, so Cloudflare's email obfuscation doesn't rewrite the link.
+const EMAIL = ''; // waiting on Ben's address: until it's set the button stays an in-page link
+const mail = document.getElementById('mail');
+const form = document.getElementById('contact-form');
+const setMail = () => {
+  if (!EMAIL) return;
+  const kind = form.querySelector('input[name="kind"]:checked').value;
+  mail.href = `mailto:${EMAIL}?subject=${encodeURIComponent(kind)}`;
+};
+form.addEventListener('change', setMail);
+form.addEventListener('submit', (e) => e.preventDefault());
+setMail();
+
 // ---- Light/Dark toggle ----
 // The <head> script already set the class; this keeps the button in step and saves a choice.
 const root = document.documentElement;
