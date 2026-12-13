@@ -1,259 +1,305 @@
 import './style.css'
+import './home.css'
 
-// Homepage: the Lorenz experiment in the hero, the sonic-bin excerpt and the experiments filter.
-
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Homepage: the swarm in the first screen, and the sonic-bin excerpt.
 
 /* ---------------------------------------------------------------------------------------------
-   The experiment: two copies of the Lorenz system. Until the visitor nudges one, they share a
-   single starting point and draw one line. A nudge moves the second (amber) copy a thousandth
-   along x; chaos does the rest.
+   The field: a homepage variant of Neural Physarum (same agent rules, driver and closed loop as
+   neural-physarum/main.js), with three permanent food sources at the three offers and one the
+   visitor moves. Words on the page are walls the agents cannot enter, so the network grows round them.
    --------------------------------------------------------------------------------------------- */
 
-const SIGMA = 10
-const RHO = 28
-const BETA = 8 / 3
-const DT = 0.005
-const SPEED = 1.5              // Lorenz time units per real second, whatever the frame rate
-const MAX_STEPS = 160          // per frame, so a stalled tab doesn't jump ahead
-const TRAIL = 1600
-const BUCKETS = 18
-const TILT = 0.38
-const SPIN = 0.00004           // radians per ms
-const NUDGE = 0.001
-const PARTED = 1               // a gap this big reads as "parted" on screen
-const WHITE = '236, 236, 236'
-const AMBER = '255, 176, 84'
+const stage = document.querySelector('.stage')
+const q = new URLSearchParams(location.search)   // ?still, ?grow=n and ?hold=x,y exist only for screenshots
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('still')
+const small = matchMedia('(max-width: 700px)').matches
 
-const lab = document.querySelector('#lab')
-if (lab) runLab(lab)
+const CELLS = small ? 70000 : 150000   // trail grid area; its shape follows the stage
+const DENSITY = 0.24                   // agents per cell, as on the Neural Physarum page
+const SENSOR_ANGLE = Math.PI / 4
+const DECAY = 0.8
+const DIFFUSE = 0.3
+const JITTER = 0.3
+const STEP_DT = 1 / 60
+const FOOD = 5                         // trail added per cell per step inside a food source
+// Homepage rule, not in the piece: an agent leaves a full trail only while fed. It refills at a food
+// source and runs down as it walks, so veins far from food thin out and the field has empty ground.
+const HUNGER = 0.9945                  // energy kept per step: half gone after about 125 cells
+const STARVED = 0.06                   // trail a spent agent still leaves
+const SCENT = 8                        // how hard a spent agent is pulled toward food, in trail units
+const VISITOR = 3                      // the visitor's food smells this much stronger than an offer's
 
-function runLab(lab) {
-  const canvas = lab.querySelector('canvas')
-  const ctx = canvas.getContext('2d')
-  const invite = lab.querySelector('#lab-invite')
-  const readout = lab.querySelector('#lab-readout')
-  const nudgeBtn = lab.querySelector('#lab-nudge')
-  const resetBtn = lab.querySelector('#lab-reset')
+let W, H, N, ax, ay, ah, ae, scent, reach2, trail, next, glow, mask, off, octx, img, foodR, ctx, canvas
+let nodes = []                                   // the three offers
+const food = { x: 0.5, y: 0.5, life: 0 }         // the visitor's source, in stage fractions
 
-  const step = (s) => {
-    const dx = SIGMA * (s.y - s.x)
-    const dy = s.x * (RHO - s.z) - s.y
-    const dz = s.x * s.y - BETA * s.z
-    s.x += dx * DT
-    s.y += dy * DT
-    s.z += dz * DT
+function setup() {
+  const r = stage.getBoundingClientRect()
+  W = Math.round(Math.sqrt(CELLS * r.width / r.height))
+  H = Math.round(CELLS / W)
+  N = Math.round(W * H * DENSITY)
+  foodR = Math.max(3, Math.round(W / 100))
+  ax = new Float32Array(N); ay = new Float32Array(N); ah = new Float32Array(N); ae = new Float32Array(N)
+  trail = new Float32Array(W * H); next = new Float32Array(W * H)
+  glow = new Float32Array(W * H); mask = new Uint8Array(W * H)
+
+  const kx = W / r.width, ky = H / r.height, PAD = 8
+  for (const el of stage.parentElement.querySelectorAll('[data-void]')) {
+    const b = el.getBoundingClientRect()
+    if (!b.width) continue
+    const x0 = Math.max(0, Math.floor((b.left - r.left - PAD) * kx)), x1 = Math.min(W, Math.ceil((b.right - r.left + PAD) * kx))
+    const y0 = Math.max(0, Math.floor((b.top - r.top - PAD) * ky)), y1 = Math.min(H, Math.ceil((b.bottom - r.top + PAD) * ky))
+    for (let y = Math.max(0, y0); y < y1; y++) mask.fill(1, y * W + x0, y * W + Math.max(x0, x1))
   }
-  const gapOf = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+  nodes = [...stage.querySelectorAll('.offer')].map((el) => {
+    const b = el.querySelector('.dot').getBoundingClientRect()
+    return { x: (b.left + b.width / 2 - r.left) * kx, y: (b.top + b.height / 2 - r.top) * ky, boost: 0 }
+  })
 
-  const makeTrail = (size) => ({ pts: new Float32Array(size * 3), size, head: 0, count: 0 })
-  const push = (tr, s) => {
-    const i = tr.head * 3
-    tr.pts[i] = s.x; tr.pts[i + 1] = s.y; tr.pts[i + 2] = s.z
-    tr.head = (tr.head + 1) % tr.size
-    tr.count = Math.min(tr.count + 1, tr.size)
-  }
-
-  // A point already on the attractor, so the first thing anyone sees is the butterfly
-  const home = { x: 0.1, y: 0, z: 0 }
-  for (let i = 0; i < 1500; i++) step(home)
-
-  let a, b, ta, tb, nudged, t, partedAt, partPos, origin, announced
-  function begin(withNudge) {
-    a = { ...(a || home) }
-    b = { ...a }
-    if (withNudge) b.x += NUDGE
-    nudged = withNudge
-    t = 0
-    partedAt = null
-    partPos = null
-    announced = false
-    origin = { ...a }
-    ta = makeTrail(reduceMotion ? 6000 : TRAIL)
-    tb = makeTrail(reduceMotion ? 6000 : TRAIL)
-    push(ta, a); push(tb, b)
+  // Food can be smelt from a distance; only hungry agents follow the smell
+  scent = new Float32Array(W * H); reach2 = (W / 7) ** 2
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    for (const n of nodes) scent[y * W + x] += 1 / (1 + ((x - n.x) ** 2 + (y - n.y) ** 2) / reach2)
   }
 
-  function advance(n) {
-    for (let i = 0; i < n; i++) {
-      step(a); step(b); t += DT
-      push(ta, a); push(tb, b)
-      if (nudged && partedAt === null && gapOf(a, b) > PARTED) { partedAt = t; partPos = { ...a } }
+  let s = 7
+  const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+  for (let i = 0; i < N; i++) {
+    do { ax[i] = rand() * W; ay[i] = rand() * H } while (mask[(ay[i] | 0) * W + (ax[i] | 0)])
+    ah[i] = rand() * Math.PI * 2
+    ae[i] = rand() * 0.5
+  }
+
+  off = document.createElement('canvas'); off.width = W; off.height = H
+  octx = off.getContext('2d'); img = octx.createImageData(W, H)
+  const dpr = Math.min(devicePixelRatio || 1, 2)
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr)
+  loop.ready = false
+}
+
+// Synthetic driver and closed loop, unchanged from the Neural Physarum page
+const driver = { t: 0, burst: 0, burstProbScale: 1, baselineOffset: 0 }
+function driverRate() {
+  driver.t += STEP_DT
+  const base = 0.55 + 0.15 * Math.sin(driver.t * 2 * Math.PI / 9) + 0.06 * Math.sin(driver.t * 2 * Math.PI / 3.7)
+  if (Math.random() < 0.16 * STEP_DT * driver.burstProbScale) driver.burst = 1
+  driver.burst *= 0.97
+  return Math.max(0, Math.min(2, base + driver.baselineOffset + 1.3 * driver.burst))
+}
+const loop = { fast: 0, slow: 0, ready: false, scale: 1 }
+function feedback(density) {
+  if (!loop.ready) { loop.fast = loop.slow = density; loop.ready = true }
+  loop.fast += (density - loop.fast) * (1 - Math.exp(-STEP_DT / 1))
+  loop.slow += (density - loop.slow) * (1 - Math.exp(-STEP_DT / 20))
+  const drive = -1.5 * (loop.fast - loop.slow) / Math.max(1e-6, loop.slow)
+  loop.scale = Math.min(4, Math.max(0.2, Math.exp(drive)))
+  driver.burstProbScale = loop.scale
+  driver.baselineOffset = 0.25 * Math.tanh(drive)
+}
+
+let fx = 0, fy = 0, fOn = 0   // the visitor's food in cells, set each step
+const sense = (x, y, hunger) => {
+  const c = ((y + H) % H | 0) * W + ((x + W) % W | 0)
+  if (mask[c]) return -1
+  if (hunger === 0) return trail[c]
+  return trail[c] + hunger * (scent[c] + fOn / (1 + ((x - fx) ** 2 + (y - fy) ** 2) / reach2))
+}
+
+function feed(cx, cy, amount, warm) {
+  for (let y = -foodR; y <= foodR; y++) for (let x = -foodR; x <= foodR; x++) {
+    if (x * x + y * y > foodR * foodR) continue
+    const c = (((cy + y) | 0) + H) % H * W + (((cx + x) | 0) + W) % W
+    trail[c] += amount
+    glow[c] += warm
+  }
+}
+
+function step() {
+  const rate = driverRate()
+  const deposit = 0.3 + rate * 2.2 * 0.7
+  const dist = (2 + (1 - 0.4 * rate) * 10 * 0.5) * 1.5
+  const turn = 0.05 * Math.PI + rate * 0.3 * 0.35 * Math.PI
+  const bursting = driver.burst > 0.15
+
+  for (const n of nodes) { feed(n.x, n.y, FOOD * (1 + 2 * n.boost), n.boost); n.boost *= 0.97 }
+  const live = food.life > 0
+  fx = food.x * W; fy = food.y * H; fOn = live ? VISITOR * Math.min(1, food.life) : 0
+  if (live) { feed(fx, fy, FOOD * 1.4 * Math.min(1, food.life), 0); food.life -= STEP_DT }
+
+  const eat = (foodR + 1) ** 2
+  const n0 = nodes[0], n1 = nodes[1], n2 = nodes[2]
+  for (let i = 0; i < N; i++) {
+    const x = ax[i], y = ay[i], h = ah[i]
+    let e = ae[i] * HUNGER
+    if ((x - n0.x) ** 2 + (y - n0.y) ** 2 < eat || (x - n1.x) ** 2 + (y - n1.y) ** 2 < eat ||
+        (x - n2.x) ** 2 + (y - n2.y) ** 2 < eat || (live && (x - fx) ** 2 + (y - fy) ** 2 < eat)) e = 1
+    ae[i] = e
+    const hg = (1 - e) * SCENT
+    const f = sense(x + Math.cos(h) * dist, y + Math.sin(h) * dist, hg)
+    const l = sense(x + Math.cos(h - SENSOR_ANGLE) * dist, y + Math.sin(h - SENSOR_ANGLE) * dist, hg)
+    const r = sense(x + Math.cos(h + SENSOR_ANGLE) * dist, y + Math.sin(h + SENSOR_ANGLE) * dist, hg)
+    let nh = h + (Math.random() - 0.5) * JITTER
+    if (f >= l && f >= r) { /* keep going */ }
+    else if (f < l && f < r) nh += (Math.random() < 0.5 ? -1 : 1) * turn
+    else if (l > r) nh -= turn
+    else nh += turn
+    const nx = (x + Math.cos(nh) + W) % W, ny = (y + Math.sin(nh) + H) % H
+    const c = (ny | 0) * W + (nx | 0)
+    if (mask[c]) { ah[i] = Math.random() * Math.PI * 2; continue }   // words are walls
+    ax[i] = nx; ay[i] = ny; ah[i] = nh
+    trail[c] += deposit * (STARVED + e)
+    if (bursting) glow[c] += driver.burst * 0.6 * e
+  }
+
+  let sum = 0
+  for (let y = 0; y < H; y++) {
+    const ym = ((y - 1 + H) % H) * W, y0 = y * W, yp = ((y + 1) % H) * W
+    for (let x = 0; x < W; x++) {
+      const xm = (x - 1 + W) % W, xp = (x + 1) % W
+      const blur = (trail[ym + xm] + trail[ym + x] + trail[ym + xp] + trail[y0 + xm] + trail[y0 + x] + trail[y0 + xp] + trail[yp + xm] + trail[yp + x] + trail[yp + xp]) / 9
+      const v = mask[y0 + x] ? 0 : (trail[y0 + x] * (1 - DIFFUSE) + blur * DIFFUSE) * DECAY
+      next[y0 + x] = v
+      sum += v
+      glow[y0 + x] *= 0.8
     }
   }
+  ;[trail, next] = [next, trail]
+  feedback(sum / (W * H))
+}
 
-  // Sizing and projection
-  let w, h, scale, cx, cy
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const r = canvas.getBoundingClientRect()
-    w = r.width; h = r.height
-    canvas.width = Math.round(w * dpr)
-    canvas.height = Math.round(h * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    scale = Math.min(h / 54, w / 54)
-    cx = w / 2
-    cy = h / 2
+// Same look as the piece's page: log tone map, cool trail, warm only where a burst is
+function render() {
+  const d = img.data
+  const k = 1 / Math.log1p(150)
+  for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+    const t = Math.min(1, Math.log1p(trail[i]) * k)
+    const g = Math.min(1, glow[i] * 0.35) * t
+    d[p] = 9 + 120 * t * (1 - g) + 255 * g
+    d[p + 1] = 9 + 150 * t * (1 - g) + 170 * g
+    d[p + 2] = 9 + 185 * t * (1 - g) + 90 * g
+    d[p + 3] = 255
   }
-
-  function draw(angle) {
-    ctx.clearRect(0, 0, w, h)
-    const cosA = Math.cos(angle), sinA = Math.sin(angle)
-    const cosT = Math.cos(TILT), sinT = Math.sin(TILT)
-    const project = (x, y, z) => {
-      const rx = x * cosA - y * sinA
-      const ry = x * sinA + y * cosA
-      return [cx + rx * scale, cy - ((z - 25) * cosT - ry * sinT) * scale]
-    }
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-
-    const line = (tr, color, width) => {
-      const start = (tr.head - tr.count + tr.size) % tr.size
-      const per = Math.ceil(tr.count / BUCKETS)
-      ctx.lineWidth = width
-      for (let k0 = 0; k0 < tr.count - 1; k0 += per) {
-        const k1 = Math.min(tr.count - 1, k0 + per)
-        ctx.beginPath()
-        for (let k = k0; k <= k1; k++) {
-          const i = ((start + k) % tr.size) * 3
-          const [px, py] = project(tr.pts[i], tr.pts[i + 1], tr.pts[i + 2])
-          if (k === k0) ctx.moveTo(px, py); else ctx.lineTo(px, py)
-        }
-        const f = reduceMotion ? 0.35 + 0.65 * (k1 / tr.count) : (k1 / tr.count) ** 2
-        ctx.strokeStyle = `rgba(${color}, ${(0.85 * f).toFixed(3)})`
-        ctx.stroke()
-      }
-      const i = ((tr.head - 1 + tr.size) % tr.size) * 3
-      const [hx, hy] = project(tr.pts[i], tr.pts[i + 1], tr.pts[i + 2])
-      ctx.fillStyle = `rgb(${color})`
-      ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, Math.PI * 2); ctx.fill()
-      const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 14)
-      glow.addColorStop(0, `rgba(${color}, 0.45)`)
-      glow.addColorStop(1, `rgba(${color}, 0)`)
-      ctx.fillStyle = glow
-      ctx.beginPath(); ctx.arc(hx, hy, 14, 0, Math.PI * 2); ctx.fill()
-    }
-
-    line(ta, WHITE, 1.1)
-    if (nudged) {
-      line(tb, AMBER, 1.1)
-      // Where they started: one ring, because they started in the same place
-      const [ox, oy] = project(origin.x, origin.y, origin.z)
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'
-      ctx.lineWidth = 1
-      ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.stroke()
-      // In the still, name where they part
-      if (reduceMotion && partPos) {
-        const [px, py] = project(partPos.x, partPos.y, partPos.z)
-        ctx.strokeStyle = `rgb(${AMBER})`
-        ctx.lineWidth = 1.5
-        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.stroke()
-        ctx.fillStyle = '#f0f0f0'
-        ctx.font = '12px Inter, Helvetica, Arial, sans-serif'
-        ctx.fillText('they part here', px + 14, py + 4)
-        ctx.fillStyle = '#9a9a9a'
-        ctx.fillText('start', ox + 11, oy + 4)
-      }
-    }
+  octx.putImageData(img, 0, 0)
+  ctx.drawImage(off, 0, 0, canvas.width, canvas.height)
+  if (food.life > 0) {   // where the visitor's food is, for touch and keyboard
+    ctx.strokeStyle = `rgba(243,243,243,${0.6 * Math.min(1, food.life)})`
+    ctx.lineWidth = canvas.width / stage.clientWidth
+    ctx.beginPath()
+    ctx.arc(food.x * canvas.width, food.y * canvas.height, 9 * ctx.lineWidth, 0, Math.PI * 2)
+    ctx.stroke()
   }
+}
 
-  const fmt = (g) => (g < 0.01 ? g.toFixed(4) : g < 1 ? g.toFixed(2) : g.toFixed(1))
+// If the field can't run, the page still works: the offers are plain links and the rest is unaffected
+try { if (stage) runField() } catch (err) { console.warn('field off:', err.message) }
 
-  function updateReadout() {
-    if (!nudged) {
-      readout.textContent = 'One line, because both copies sit on the same point.'
-      return
-    }
-    const g = gapOf(a, b)
-    if (partedAt === null) {
-      readout.textContent = `Gap ${fmt(g)} · time ${t.toFixed(1)}`
-    } else {
-      readout.textContent = `Gap ${fmt(g)} · they parted at time ${partedAt.toFixed(1)}. A thousandth grew into the whole width of the attractor.`
-    }
-  }
+function runField() {
+  canvas = stage.querySelector('canvas')
+  ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const playBtn = document.querySelector('#f-play')
+  const burstBtn = document.querySelector('#f-burst')
 
-  // Screen readers get one sentence when they part, not a stream of numbers
-  const live = lab.querySelector('#lab-live')
-  function announce() {
-    if (nudged && partedAt !== null && !announced) {
-      announced = true
-      live.textContent = `The two copies parted at time ${partedAt.toFixed(1)}.`
-    }
-  }
-
-  function nudge() {
-    begin(true)
-    resetBtn.disabled = false
-    live.textContent = 'Nudged. The amber copy now starts a thousandth to the side.'
-    updateReadout()
-    if (reduceMotion) renderStill()
-    else wake()
-  }
-
-  function reset() {
-    begin(false)
-    resetBtn.disabled = true
-    live.textContent = 'Reset. Both copies share one starting point again.'
-    updateReadout()
-    if (reduceMotion) renderStill()
-    else wake()
-  }
-
-  // Reduced motion: the whole run, drawn at once, with the parting point named
-  function renderStill() {
-    if (nudged) advance(Math.round(16 / DT))
-    else advance(1800)
-    draw(0.6)
-    updateReadout()
-    if (nudged && partedAt !== null) {
-      readout.textContent = `Drawn all at once, with motion off: the copies run together until time ${partedAt.toFixed(1)}, then part. A thousandth grew into the whole width of the attractor.`
-    }
-    announce()
-  }
-
-  // Motion: run while the hero is on screen and the tab is visible
-  let running = false, visible = true, lastFrame = 0, prev = 0, carry = 0
+  let playing = false, visible = true, raf = 0, slow = 0, last = 0, ready = false
   function frame(now) {
-    if (!visible || document.hidden) { running = false; prev = 0; return }
-    const elapsed = prev ? Math.min(now - prev, 250) : 16
-    prev = now
-    carry += (elapsed / 1000) * SPEED / DT
-    const n = Math.min(MAX_STEPS, Math.floor(carry))
-    carry = Math.min(carry - n, MAX_STEPS)
-    advance(n)
-    draw(now * SPIN)
-    if (now - lastFrame > 120) { updateReadout(); announce(); lastFrame = now }
-    requestAnimationFrame(frame)
+    raf = 0
+    if (!ready || !playing || !visible || document.hidden) return
+    // A device that can't hold the frame rate sheds agents rather than stuttering
+    if (last && now - last > 26) { if (++slow > 45 && N > 6000) { N = Math.round(N * 0.7); slow = 0 } } else slow = Math.max(0, slow - 1)
+    last = now
+    step(); render()
+    raf = requestAnimationFrame(frame)
   }
-  function wake() {
-    if (running || reduceMotion || !visible || document.hidden) return
-    running = true
-    requestAnimationFrame(frame)
+  function wake() { last = 0; if (ready && playing && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame) }
+  function setPlaying(p) {
+    playing = p
+    playBtn.textContent = p ? 'Pause' : 'Play'
+    wake()
   }
+  // While paused, a visitor's action still shows: one step, drawn
+  const redraw = () => { if (ready && !playing) { step(); render() } }
 
-  nudgeBtn.addEventListener('click', nudge)
-  resetBtn.addEventListener('click', reset)
-  // Tapping or clicking the drawing is a nudge too (the buttons stay the accessible route)
-  canvas.addEventListener('click', nudge)
+  playBtn.addEventListener('click', () => setPlaying(!playing))
+  burstBtn.addEventListener('click', () => { driver.burst = 1; redraw() })
 
-  if (reduceMotion) {
-    invite.textContent = 'Two copies of the Lorenz system, started on the same point. Motion is off, so each nudge draws the whole run at once and marks where the copies part.'
+  // The visitor's food: follows a mouse, stays 8 seconds where a finger or the keyboard left it
+  const place = (e, life) => {
+    const r = stage.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+    if (x < 0 || x > 1 || y < 0 || y > 1) return false
+    food.x = x; food.y = y; food.life = life
+    return true
   }
+  // Hovering only moves the food; while paused it takes a tap or a key to draw a step
+  stage.parentElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') place(e, 1.5) })
+  stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button') && place(e, 8)) redraw() })
+  stage.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+    if (!d || e.target !== stage) return
+    e.preventDefault()
+    if (food.life <= 0) { food.x = 0.5; food.y = 0.5 }
+    food.x = Math.min(0.98, Math.max(0.02, food.x + d[0] * 0.04))
+    food.y = Math.min(0.98, Math.max(0.02, food.y + d[1] * 0.04))
+    food.life = 8
+    redraw()
+  })
+  stage.querySelectorAll('.offer').forEach((el, i) => {
+    for (const ev of ['pointerenter', 'focus']) el.addEventListener(ev, () => { if (nodes[i]) { nodes[i].boost = 1; redraw() } })
+  })
 
+  let resizeTimer = 0, lastW = 0, gen = 0
   new ResizeObserver(() => {
-    resize()
-    if (reduceMotion) { draw(0.6) } else if (!running) draw(performance.now() * SPIN)
-  }).observe(canvas)
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake() }).observe(canvas)
+    const w = stage.clientWidth
+    if (w === lastW) return   // phone address bars change the height; don't reseed for that
+    clearTimeout(resizeTimer)
+    if (lastW) resizeTimer = setTimeout(start, 250)
+    else requestAnimationFrame(() => { resizeTimer = setTimeout(start) })   // first paint shows the words before any field work
+    lastW = w
+  }).observe(stage)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake() }).observe(stage)
   document.addEventListener('visibilitychange', wake)
 
-  begin(false)
-  resize()
-  resetBtn.disabled = true
-  if (reduceMotion) renderStill()
-  else { advance(400); draw(performance.now() * SPIN); updateReadout(); wake() }
+  // Grow in slices so the page stays responsive while a still frame is prepared
+  function grow(n, done) {
+    const g = gen
+    const slice = () => {
+      if (g !== gen) return   // a newer start took over
+      for (let k = Math.min(n, 4); k > 0; k--, n--) step()
+      if (n > 0) setTimeout(slice, 0); else done()
+    }
+    slice()
+  }
+
+  function start() {
+    ready = false
+    gen++
+    setup()
+    if (q.has('hold')) { const [x, y] = q.get('hold').split(',').map(Number); food.x = x; food.y = y; food.life = 1e6 }
+    // Moving: open on the fog just starting to condense, so the first seconds are the network forming.
+    // Still: grow the whole network first and show that one frame.
+    grow(+q.get('grow') || (reduceMotion ? 420 : 30), () => {
+      loop.ready = false   // start the feedback averages from here, not from the empty field
+      render()
+      ready = true
+      stage.classList.add('on')
+      document.querySelector('#f-still').hidden = !reduceMotion
+      playBtn.hidden = burstBtn.hidden = false
+      setPlaying(!reduceMotion)
+    })
+  }
 }
+
+// Self-check (?check): the rules that keep the page usable, and the cost of one step here
+if (stage && q.has('check')) addEventListener('load', () => setTimeout(() => {
+  let inVoid = 0
+  for (let i = 0; i < N; i++) if (mask[(ay[i] | 0) * W + (ax[i] | 0)]) inVoid++
+  console.assert(inVoid === 0, 'agents inside a wall', inVoid)
+  console.assert(nodes.length === 3 && nodes.every((n) => !mask[(n.y | 0) * W + (n.x | 0)]), 'a food source sits inside a wall')
+  let t0 = performance.now(); for (let i = 0; i < 60; i++) step()
+  const ms = (performance.now() - t0) / 60
+  t0 = performance.now(); for (let i = 0; i < 60; i++) render()
+  console.log(`check: ${ms.toFixed(1)} ms per step, ${((performance.now() - t0) / 60).toFixed(1)} ms per render; grid ${W}x${H}, ${N} agents, ${inVoid} in walls`)
+}, 1500))
 
 /* ---------------------------------------------------------------------------------------------
    sonic-bin excerpt: 20 seconds of the newest four from the Pi's radio, only when asked
@@ -313,22 +359,5 @@ if (listen) {
       if (s >= EXCERPT) idle('That was 20 seconds of a 90-second four. The radio plays them all, and your vote steers what survives.')
     }, 100)
     audio.addEventListener('ended', () => idle('Finished.'), { once: true })
-  })
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Experiments filter: show the pieces that lean toward one pole
-   --------------------------------------------------------------------------------------------- */
-
-const filter = document.querySelector('.filter')
-if (filter) {
-  const tiles = [...document.querySelectorAll('.tile')]
-  filter.addEventListener('click', (e) => {
-    const button = e.target.closest('button[data-filter]')
-    if (!button) return
-    const pole = button.dataset.filter
-    for (const btn of filter.querySelectorAll('button')) btn.setAttribute('aria-pressed', String(btn === button))
-    for (const tile of tiles) tile.hidden = pole !== 'all' && !tile.dataset.poles.split(' ').includes(pole)
-    tiles[0].parentElement.classList.toggle('filtered', pole !== 'all')
   })
 }
