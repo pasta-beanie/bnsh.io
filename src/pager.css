@@ -23,9 +23,8 @@ nav.pager-standalone { max-width: 1100px; margin: 64px auto 0; padding: 16px 24p
 /* Some pages style their logo as nav > a:first-child; keep that off the pager's first link */
 nav.pager > a:first-child { display: inline; font-size: inherit; font-weight: inherit; gap: 0; }
 
-/* Hints: .on-fine for mouse and keyboard, .on-touch for touch screens */
-.on-touch { display: none; }
-@media (pointer: coarse) { .on-touch { display: inline; } .on-fine { display: none; } }
+/* Hints that need a mouse or keyboard */
+@media (pointer: coarse) { .on-fine { display: none; } }
 
 /* Cross-fade between pages in browsers that support it */
 @media (prefers-reduced-motion: no-preference) {
