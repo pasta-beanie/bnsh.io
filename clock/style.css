@@ -407,8 +407,10 @@ h1 {
 .legend {
   margin-top: 18px !important;
   color: var(--ink-soft);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  max-width: 64ch;
+  margin-inline: auto;
 }
 
 button {
@@ -1115,7 +1117,7 @@ body {
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.9rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   line-height: 2;
 }
 .epigraph .glyph {

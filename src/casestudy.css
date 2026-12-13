@@ -1,3 +1,5 @@
+p, li, dd, figcaption { text-wrap: pretty; }
+
 /* "About this project" case-study panel. Neutral so it sits in every page's palette. */
 details.case-study {
   margin: 28px 0 0;
@@ -19,7 +21,7 @@ details.case-study {
 .case-study summary::after { content: " +"; }
 .case-study[open] summary::after { content: " −"; }
 .case-study summary:hover, .case-study summary:focus-visible { opacity: 1; }
-.case-study dl { margin: 16px 0 0; max-width: 68ch; }
+.case-study dl { margin: 16px 0 0; max-width: 60ch; }
 .case-study dt {
   font-size: .75rem;
   letter-spacing: .14em;

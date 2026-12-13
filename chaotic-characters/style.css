@@ -218,7 +218,7 @@ select, input[type="text"] {
 .equation p { margin: 6px 0; }
 var { font-style: italic; }
 
-.how ol { padding-left: 1.2em; color: #aaa; line-height: 1.7; }
+.how ol { padding-left: 1.2em; color: #aaa; line-height: 1.7; max-width: 36em; }
 .how li { margin-bottom: 12px; }
 .how strong { color: #f3f3f3; font-weight: 500; }
 

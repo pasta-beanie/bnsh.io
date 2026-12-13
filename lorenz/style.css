@@ -116,8 +116,8 @@ h1 em { font-style: normal; color: #8f8f8f; }
 .equations .live {
   margin-top: 12px;
   font-family: ui-monospace, Menlo, monospace;
-  font-size: .72rem;
-  color: #888;
+  font-size: .8rem;
+  color: #999;
   white-space: normal;
 }
 

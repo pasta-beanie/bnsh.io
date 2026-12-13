@@ -18,6 +18,7 @@
 .np-lede { color: #c4c4c4; font-size: 1.12rem; line-height: 1.65; margin: 0; }
 
 .np-body { max-width: 46rem; padding: 0 0 80px; }
+.np-lede, .np-body p, .built li { max-width: 36em; }
 .np-body section { padding: 36px 0 8px; border-top: 1px solid #262626; margin-top: 24px; }
 .np-body h2 { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #8c8c8c; margin: 0 0 16px; }
 .np-body p { color: #b8b8b8; font-size: 1rem; line-height: 1.75; margin: 0 0 16px; }
