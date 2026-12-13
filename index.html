@@ -128,13 +128,14 @@
             <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="var(--ink)" stroke-width="2"><rect x="3" y="12" width="34" height="24"/><circle cx="14" cy="24" r="6"/><path d="M25 19h8M25 24h8M25 29h8M10 12L30 3"/></svg>
             <div class="radio-text">
               <h2>sonic-bin radio · live from the Pi</h2>
-              <p>Now playing: four <span id="four-id">[FOUR ID]</span>, bred <span id="four-age">[AGE]</span> ago.</p>
+              <p id="now">Tuning in to the Pi…</p>
               <p class="small">A new four is rendered every 40 minutes. Your vote changes what breeds next.</p>
             </div>
             <div class="radio-btns">
               <button type="button" class="btn sq" aria-label="Vote down">−</button>
               <button type="button" class="btn sq" aria-label="Vote up">+</button>
-              <button type="button" class="btn def">Play</button>
+              <button type="button" class="btn def" id="play" disabled>Play</button>
+              <audio id="radio-audio" preload="none"></audio>
             </div>
           </div>
         </section>

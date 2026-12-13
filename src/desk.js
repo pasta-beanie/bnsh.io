@@ -117,6 +117,66 @@ const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hou
 tick();
 setInterval(tick, 5000);
 
+// ---- sonic-bin radio ----
+// The same Pi the radio page uses (sonic-bin/main.js): radio.json lists the fours on air, newest
+// first, and each four's MP3 sits at /fours/<id>.mp3. This plays them one after another, no crossfade.
+const API = 'https://radio.bnsh.io';
+const now = document.getElementById('now');
+const playBtn = document.getElementById('play');
+const audio = document.getElementById('radio-audio');
+let fours = [], four = null;
+const heard = new Set();
+
+const ago = (made) => {
+  const m = Math.floor((Date.now() / 1000 - made) / 60);
+  if (m < 1) return 'under a minute';
+  if (m < 60) return `${m} minute${m === 1 ? '' : 's'}`;
+  const h = Math.floor(m / 60);
+  return `${h} hour${h === 1 ? '' : 's'}`;
+};
+const show = () => {
+  if (four) now.textContent = `Now playing: four ${four.id}, bred ${ago(four.made)} ago.`;
+  else now.textContent = 'The radio is off air right now. The Pi may be resting: try again later.';
+  playBtn.disabled = !four;
+};
+
+async function loadFours() {
+  try {
+    const r = await fetch(API + '/radio.json', { cache: 'no-store' });
+    fours = r.ok ? await r.json() : [];
+  } catch { fours = []; }
+  if (!Array.isArray(fours)) fours = [];
+}
+
+// Newest four not heard yet this visit; once all are heard, start again from the newest.
+function pick() {
+  const fresh = fours.filter((f) => !heard.has(f.id));
+  if (!fresh.length) heard.clear();
+  return (fresh.length ? fresh : fours)[0] || null;
+}
+
+async function playNext() {
+  await loadFours();
+  four = pick();
+  show();
+  if (!four) { playBtn.textContent = 'Play'; return; }
+  heard.add(four.id);
+  audio.src = `${API}/fours/${four.id}.mp3`;
+  audio.play().catch(() => { playBtn.textContent = 'Play'; });
+}
+
+playBtn.addEventListener('click', () => {
+  if (!audio.src) return playNext();
+  if (audio.paused) audio.play(); else audio.pause();
+});
+audio.addEventListener('play', () => { playBtn.textContent = 'Pause'; });
+audio.addEventListener('pause', () => { if (!audio.ended) playBtn.textContent = 'Play'; });
+audio.addEventListener('ended', playNext);
+audio.addEventListener('error', () => { if (audio.src) { four = null; show(); playBtn.textContent = 'Play'; } });
+
+loadFours().then(() => { four = fours[0] || null; show(); });
+setInterval(() => { if (!document.hidden && four) show(); }, 30000); // keep "bred N minutes ago" true
+
 // ---- Light/Dark toggle ----
 // The <head> script already set the class; this keeps the button in step and saves a choice.
 const root = document.documentElement;
