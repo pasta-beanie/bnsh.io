@@ -253,7 +253,10 @@ function runField() {
   }
   // Hovering only moves the food; while paused it takes a tap or a key to draw a step
   stage.parentElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') place(e, 1.5) })
-  stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button') && place(e, 8)) redraw() })
+  // A finger places food when it lifts: a scroll that starts on the field ends in pointercancel, so it leaves nothing
+  const tap = (e) => { if (!e.target.closest('a,button') && place(e, 8)) redraw() }
+  stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') tap(e) })
+  stage.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') tap(e) })
   stage.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
     if (!d || e.target !== stage) return
@@ -271,6 +274,7 @@ function runField() {
   let resizeTimer = 0, lastW = 0, gen = 0
   new ResizeObserver(() => {
     const w = stage.clientWidth
+    if (!w || !stage.clientHeight) return   // hidden stage: a zero-size grid can't be built
     if (w === lastW) return   // phone address bars change the height; don't reseed for that
     clearTimeout(resizeTimer)
     if (lastW) resizeTimer = setTimeout(start, 250)
@@ -338,9 +342,10 @@ if (listen) {
   const status = document.querySelector('#sb-status')
   const bar = document.querySelector('#sb-bar')
   const label = listen.querySelector('.sb-label')
-  let audio = null, timer = null, started = 0
+  let audio = null, timer = null, started = 0, run = 0   // run: each press gets a number, a stale one gives up
 
   const idle = (msg) => {
+    run++
     if (audio) { audio.pause(); audio.src = ''; audio = null }
     clearInterval(timer)
     listen.setAttribute('aria-pressed', 'false')
@@ -350,7 +355,8 @@ if (listen) {
   }
 
   listen.addEventListener('click', async () => {
-    if (audio) { idle('Stopped.'); return }
+    if (listen.getAttribute('aria-pressed') === 'true') { idle('Stopped.'); return }   // also stops a press that is still loading
+    const my = ++run
     listen.setAttribute('aria-pressed', 'true')
     label.textContent = 'Stop'
     status.textContent = 'Asking the Raspberry Pi for its newest four…'
@@ -361,19 +367,21 @@ if (listen) {
       four = list[0]
       if (!four) throw new Error('empty')
     } catch {
-      idle('The radio is resting right now, so there is nothing to play. The radio page will say when it is back.')
+      if (my === run) idle('The radio is resting right now, so there is nothing to play. The radio page will say when it is back.')
       return
     }
-    if (listen.getAttribute('aria-pressed') !== 'true') return
+    if (my !== run) return
     audio = new Audio(`${RADIO}/fours/${four.id}.mp3`)
     audio.preload = 'auto'
     audio.volume = 0.85
+    audio.addEventListener('error', () => { if (my === run) idle('The sound stopped. Try the radio page instead.') })
     try {
       await audio.play()
     } catch {
-      idle('Your browser would not start the sound. Try the radio page instead.')
+      if (my === run) idle('Your browser would not start the sound. Try the radio page instead.')
       return
     }
+    if (my !== run) return
     started = performance.now()
     status.textContent = `Playing the newest four, ${four.key}: drone, pad, texture and accents, all bred on the Pi.`
     timer = setInterval(() => {

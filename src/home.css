@@ -17,7 +17,7 @@ html:has(body.home) { scroll-padding-top: 88px; scroll-behavior: auto; }
 
 /* First screen: the field fills it; the words are walls in it */
 .home .hero { position: relative; display: block; height: 100svh; min-height: 620px; max-height: 1100px; overflow: hidden; background: #090909; }
-.stage { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+.stage { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y pinch-zoom; }
 .stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
 .stage.on canvas { opacity: 1; }
 .stage:focus-visible { outline-offset: -6px; }
@@ -125,7 +125,11 @@ html:has(body.home) { scroll-padding-top: 88px; scroll-behavior: auto; }
   .mouse { display: none; } .touch { display: inline; }
   .home .hero-links { display: none; }
   .field-panel { right: 3%; bottom: 2%; max-width: 12rem; gap: 6px; }
-  .field-panel button { min-height: 32px; padding: 0 12px; }
+  .field-panel button { min-height: 44px; padding: 0 14px; }
+  .home .offers .btn { min-height: 44px; }
+  .rooms .links a, .contact-links a, .home footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .research { padding-top: 40px; }
+  .studies { padding-bottom: 24px; }
   .home .dock { display: flex; gap: 10px; position: fixed; z-index: 20; inset: auto 0 0 0; padding: 12px 5% calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#09090900, #090909 35%); }
   .dock .btn { flex: 1; justify-content: center; min-height: 48px; font-size: .95rem; }
   .dock .btn-quiet { color: #ececec; }
