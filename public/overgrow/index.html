@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Overgrow · release clips grown from your cover art</title>
+<meta name="description" content="Overgrow turns a track and its cover art into a release clip for Reels, TikTok and Shorts. A slime mould simulation feeds on the cover in time with the music. Runs in your browser, nothing uploaded.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://bnsh.io/overgrow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bnsh.io">
+<meta property="og:title" content="Overgrow · release clips grown from your cover art">
+<meta property="og:description" content="A slime mould simulation feeds on your cover in time with your track. Export a 1080p clip for Reels, TikTok and Shorts.">
+<meta property="og:url" content="https://bnsh.io/overgrow/">
+<meta property="og:image" content="https://bnsh.io/og/overgrow.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { font-family: Inter, Helvetica, Arial, sans-serif; color: #f3f3f3; background: #090909; font-synthesis: none; }
+  * { box-sizing: border-box; }
+  body { margin: 0; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  nav { display: flex; justify-content: space-between; padding: 22px 0; font-size: 14px; color: #a9a9a9; }
+  nav a { text-decoration: none; }
+  nav a:hover { color: #fff; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center; padding: 40px 0 72px; }
+  h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 20px; font-weight: 600; }
+  .lede { font-size: 18px; color: #c9c9c9; max-width: 34em; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 13px 20px; border-radius: 6px; border: 1px solid #4a4a4a; text-decoration: none; font-weight: 500; }
+  .btn.buy { background: #f3f3f3; color: #090909; border-color: #f3f3f3; }
+  .btn:hover { border-color: #fff; }
+  .btn:focus-visible, nav a:focus-visible, video:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 3px; }
+  .small { font-size: 13px; color: #9a9a9a; margin: 14px 0 0; }
+  video { display: block; width: 100%; height: auto; background: #000; border-radius: 6px; }
+  section { padding: 56px 0; border-top: 1px solid #1f1f1f; }
+  h2 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 20px; font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 0; margin: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; color: #c9c9c9; }
+  .steps li::before { content: counter(s); display: block; font-size: 13px; color: #8a8a8a; margin-bottom: 6px; }
+  .steps strong { color: #f3f3f3; display: block; margin-bottom: 4px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
+  ul.plain { padding-left: 18px; margin: 0; color: #c9c9c9; }
+  ul.plain li { margin-bottom: 8px; }
+  p { color: #c9c9c9; max-width: 40em; }
+  footer { padding: 40px 0 64px; border-top: 1px solid #1f1f1f; font-size: 13px; color: #8a8a8a; }
+  @media (max-width: 760px) {
+    .hero, .two { grid-template-columns: 1fr; gap: 32px; }
+    .hero video { max-width: 300px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="/">bnsh.io</a><a href="/about/">About Ben</a></nav>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Your track grows across its own cover.</h1>
+        <p class="lede">Overgrow turns a track and its cover art into a release clip for Reels, TikTok and Shorts. A slime mould simulation feeds on the cover in time with the music, so every clip is grown from that release and nothing else.</p>
+        <div class="cta">
+          <a class="btn buy" href="https://bnsh.gumroad.com/l/overgrow">Get Overgrow · £9</a>
+          <a class="btn" href="/overgrow/try/">Try the preview free</a>
+        </div>
+        <p class="small">One payment. One file that runs in your browser. Your music is never uploaded.</p>
+      </div>
+      <video src="/overgrow/demo_916.mp4" poster="/overgrow/poster_916.jpg" width="540" height="960" controls loop muted playsinline preload="metadata" aria-label="Example clip: a vein network spreads over a cover image and reveals it, in time with a beat"></video>
+    </div>
+
+    <section>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Drop in a track and a cover</strong>WAV, MP3, FLAC or M4A, and a JPG or PNG. It picks the loudest 30 seconds for you, or you choose the start.</li>
+        <li><strong>Watch it grow</strong>Low end pushes the colony forward, high end makes it wander, sharp hits seed new growth. Change the seed for a different run.</li>
+        <li><strong>Export</strong>A 1080p MP4 with your audio, vertical or square, in a few seconds. Post it.</li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="two">
+        <div>
+          <h2>What you get</h2>
+          <ul class="plain">
+            <li>The full tool as a single HTML file. Open it in Chrome or Edge. It works offline.</li>
+            <li>Export at 1080 x 1920 or 1080 x 1080, 15 or 30 seconds, 30 frames a second, with your audio in the file.</li>
+            <li>Repeatable results: the same track, cover and seed always give the same clip.</li>
+            <li>Clips are yours for any use, including commercial releases and ads.</li>
+            <li>A short guide and an example clip.</li>
+          </ul>
+          <h2 style="margin-top:40px">What it does not do</h2>
+          <ul class="plain">
+            <li>It does not run on phones, Safari or Firefox. Desktop Chrome or Edge only.</li>
+            <li>It makes one kind of clip. There are no templates, text layers or logos.</li>
+            <li>Covers that are bright all over are found quickly and evenly. Covers with clear shapes on a darker ground give the strongest veins.</li>
+          </ul>
+          <p style="margin-top:28px">The free preview is the same simulation with your own files, without export. Try it before you pay. If the paid version does not work for you, reply to your receipt within 14 days for a refund.</p>
+          <div class="cta" style="margin-top:20px">
+            <a class="btn buy" href="https://bnsh.gumroad.com/l/overgrow">Get Overgrow · £9</a>
+            <a class="btn" href="/overgrow/try/">Try the preview free</a>
+          </div>
+        </div>
+        <video src="/overgrow/demo_11.mp4" poster="/overgrow/poster_11.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Example square clip"></video>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where it comes from</h2>
+      <p>I am Ben Chiasson, a neuroscientist and creative coder in London. <em>Physarum polycephalum</em> is a single-celled slime mould that finds food by laying down and following its own trails. The simulation here is a version of Jeff Jones's agent model of that behaviour, with your cover as the food and your track setting the pace.</p>
+      <p>The covers in the examples are my own renders and the track is a test beat I synthesised.</p>
+      <p class="small">Jones, J. (2010). Characteristics of pattern formation and evolution in approximations of Physarum transport networks. <em>Artificial Life</em>, 16(2), 127-153.</p>
+    </section>
+  </main>
+
+  <footer>Overgrow is sold through Gumroad, which handles payment and delivery. Questions: reply to your receipt, or find me through <a href="/about/">the about page</a>.</footer>
+</div>
+</body>
+</html>

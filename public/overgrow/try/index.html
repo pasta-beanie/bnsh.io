@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overgrow</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #101012; color: #d6d6d6; font: 15px/1.4 system-ui, -apple-system, sans-serif; }
+  main { display: flex; gap: 32px; padding: 24px; box-sizing: border-box; min-height: 100vh; align-items: flex-start; }
+  #stage { flex: 1 1 auto; min-width: 0; height: calc(100vh - 48px); display: flex; align-items: center; justify-content: center; }
+  #view { max-width: 100%; max-height: 100%; background: #000; display: block; }
+  #fatal { color: #e0a0a0; max-width: 40em; }
+  aside { flex: 0 0 280px; display: flex; flex-direction: column; gap: 14px; }
+  label { display: block; font-size: 13px; color: #9a9a9a; margin-bottom: 4px; }
+  input, select, button, .button {
+    box-sizing: border-box; width: 100%; font: inherit; color: #e6e6e6; background: #1a1a1d;
+    border: 1px solid #3a3a3e; border-radius: 4px; padding: 7px 9px; text-decoration: none;
+  }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1 1 0; width: auto; }
+  input:focus-visible, select:focus-visible, button:focus-visible, .button:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+  #drop { border: 1px dashed #3a3a3e; border-radius: 4px; padding: 10px; font-size: 13px; color: #8a8a8a; margin: 0; }
+  #status { min-height: 1.4em; color: #a8a8a8; font-size: 13px; margin: 0; }
+  .note { font-size: 12px; color: #8c8c8c; margin: 0; }
+  #report { font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; color: #b8b8b8; margin: 0; }
+  @media (max-width: 800px) { main { flex-direction: column; } #stage { height: 60vh; width: 100%; } aside { width: 100%; flex-basis: auto; } }
+</style>
+
+</head>
+<body>
+<main>
+  <section id="stage">
+    <canvas id="view" role="img" aria-label="Live view of the colony revealing the cover"></canvas>
+    <p id="fatal" hidden></p>
+  </section>
+  <aside>
+    <p id="drop">Drop an audio file and a cover image anywhere on this page, or choose them below.</p>
+    <div>
+      <label for="audio">Audio file</label>
+      <input id="audio" type="file" accept="audio/*,.flac,.m4a">
+    </div>
+    <div>
+      <label for="cover">Cover image</label>
+      <input id="cover" type="file" accept="image/jpeg,image/png">
+    </div>
+    <div>
+      <label for="format">Format</label>
+      <select id="format">
+        <option value="916">9:16 (1080 x 1920)</option>
+        <option value="11">1:1 (1080 x 1080)</option>
+      </select>
+    </div>
+    <div>
+      <label for="start">Start time (seconds)</label>
+      <input id="start" type="number" min="0" step="0.1" value="0">
+    </div>
+    <div>
+      <label for="length">Length</label>
+      <select id="length">
+        <option value="30">30 seconds</option>
+        <option value="15">15 seconds</option>
+      </select>
+    </div>
+    <div>
+      <label for="seed">Seed</label>
+      <input id="seed" type="number" step="1" value="1">
+    </div>
+    <div class="row">
+      <button id="preview" type="button">Preview</button>
+      <button id="stop" type="button">Stop</button>
+    </div>
+    <div>
+      <button id="export" type="button">Export MP4</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Choose an audio file and a cover image.</p>
+    <p class="note">Nothing is uploaded anywhere. Everything runs in this browser.</p>
+  </aside>
+</main>
+<pre id="report" hidden></pre>
+
+<script>
+const EXPORT_ENABLED = false;
+const BUY_URL = 'https://bnsh.gumroad.com/l/overgrow';
+
+const FPS = 30;
+const GRID = 256;              // agents = GRID * GRID (about one agent per eight trail pixels, so veins can form)
+const STEPS = 2;               // simulation steps per video frame
+const REF_PX = 540 * 960;      // trail pixels at 1080x1920 output (trail is half size)
+const STEP_PX = 1.5;           // agent step at a 540 px wide trail
+const SENSE_PX = 9;            // sensor distance at a 540 px wide trail
+const DEPOSIT = 0.25;          // trail deposit per agent step at reference size
+const HALF_LIFE_S = 0.3;       // live trail half-life: short, so the network has to keep itself alive
+const MEM_HALF_LIFE_S = 25;    // memory half-life: where the colony has been stays found for most of the clip
+const MEM_RATE = 0.006;        // how fast live trail turns into memory, for a 30 s clip (scaled to the clip's length)
+const EAT_RATE = 0.12;          // how fast the colony strips food from the ground it stands on
+const EAT_HALF_LIFE_S = 5;     // eaten ground regrows, so the colony comes back in waves
+const EATEN = 0.9;             // share of the food value removed where memory is full, so the colony moves on
+const DIFFUSE = 0.35;          // share of the 3x3 blur mixed into the trail each step
+const FOOD_W = 0.6;            // weight of the cover as food
+const REVEAL = 3.0;            // tone curve of memory into revealed cover
+const VEIN = 1.4;              // tone curve of live trail into visible vein
+const VEIN_GAIN = 0.28;        // how strongly live veins show, in the cover's local hue
+const RESEED_FRAC = 0.02;      // share of agents moved to a new colony on an onset
+const ONSET_T = 0.6;           // normalised flux threshold
+const ONSET_GAP = 6;           // 200 ms refractory at 30 fps
+const ENV = { low: [0.03, 0.4], mid: [0.08, 0.25], high: [0.01, 0.12] }; // attack, release in seconds
+
+const $ = id => document.getElementById(id);
+const fract = x => x - Math.floor(x);
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- audio analysis ---------- */
+
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < len / 2; j++) {
+        const a = i + j, b = a + len / 2;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi;
+        re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+
+function normalise(x) {
+  const n = x.length, sorted = Float32Array.from(x).sort();
+  const p95 = sorted[Math.floor(0.95 * (n - 1))];
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = p95 > 0 ? Math.min(1, x[i] / p95) : 0;
+  return out;
+}
+
+function smooth(x, [att, rel]) {
+  const a = Math.exp(-1 / (FPS * att)), r = Math.exp(-1 / (FPS * rel));
+  const out = new Float32Array(x.length);
+  let y = 0;
+  for (let i = 0; i < x.length; i++) {
+    const c = x[i] > y ? a : r;
+    y = c * y + (1 - c) * x[i];
+    out[i] = y;
+  }
+  return out;
+}
+
+// Per-frame band energies for n frames starting at startSec. Returns normalised, smoothed arrays.
+function analyse(mono, sr, startSec, n) {
+  const N = 2048, H = N / 2, bins = H + 1, hz = sr / N;
+  const win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const band = new Uint8Array(bins);   // 1 low, 2 mid, 3 high
+  for (let k = 0; k < bins; k++) {
+    const f = k * hz;
+    band[k] = f >= 20 && f < 150 ? 1 : f >= 150 && f < 2000 ? 2 : f >= 2000 && f < 10000 ? 3 : 0;
+  }
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const prev = new Float64Array(bins);
+  const rLow = new Float32Array(n), rMid = new Float32Array(n), rHigh = new Float32Array(n), rFlux = new Float32Array(n);
+  for (let f = 0; f < n; f++) {
+    const c = Math.round((startSec + f / FPS) * sr) - H;
+    for (let i = 0; i < N; i++) {
+      const j = c + i;
+      re[i] = (j >= 0 && j < mono.length ? mono[j] : 0) * win[i];
+      im[i] = 0;
+    }
+    fft(re, im);
+    let lo = 0, mi = 0, hi = 0, fx = 0;
+    for (let k = 0; k < bins; k++) {
+      const m = Math.hypot(re[k], im[k]);
+      const b = band[k];
+      if (b === 1) lo += m * m; else if (b === 2) mi += m * m; else if (b === 3) hi += m * m;
+      if (m > prev[k]) fx += m - prev[k];
+      prev[k] = m;
+    }
+    rLow[f] = lo; rMid[f] = mi; rHigh[f] = hi; rFlux[f] = fx;
+  }
+  const flux = normalise(rFlux);
+  const onset = new Float32Array(n);
+  let last = -1e9;
+  for (let f = 0; f < n; f++) {
+    if (flux[f] > ONSET_T && f - last >= ONSET_GAP) { onset[f] = 1; last = f; }
+  }
+  return {
+    n,
+    low: smooth(normalise(rLow), ENV.low),
+    mid: smooth(normalise(rMid), ENV.mid),
+    high: smooth(normalise(rHigh), ENV.high),
+    flux, onset,
+  };
+}
+
+function featAt(f, k) {
+  return { low: f.low[k], mid: f.mid[k], high: f.high[k], onset: f.onset[k] };
+}
+
+// Start (seconds) of the loudest `len`-second window, by RMS in 0.5 s blocks.
+function loudestStart(mono, sr, len) {
+  const blk = Math.round(sr * 0.5), nb = Math.floor(mono.length / blk), win = len * 2;
+  if (nb <= win) return 0;
+  const rms = new Float64Array(nb);
+  for (let b = 0; b < nb; b++) {
+    let s = 0;
+    for (let i = b * blk; i < (b + 1) * blk; i++) s += mono[i] * mono[i];
+    rms[b] = Math.sqrt(s / blk);
+  }
+  let sum = 0, best = -1, bestAt = 0;
+  for (let b = 0; b < nb; b++) {
+    sum += rms[b];
+    if (b >= win) sum -= rms[b - win];
+    if (b >= win - 1 && sum > best) { best = sum; bestAt = b - win + 1; }
+  }
+  return bestAt * 0.5;
+}
+
+/* ---------- scene: cover, food map, background ---------- */
+
+function buildScene(src, w, h) {
+  const iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+  const side = Math.min(iw, ih), sx = (iw - side) / 2, sy = (ih - side) / 2;
+  const s = Math.min(w, h), ox = (w - s) / 2, oy = (h - s) / 2;
+
+  const cover = document.createElement('canvas');
+  cover.width = w; cover.height = h;
+  const g = cover.getContext('2d');
+  g.filter = `blur(${Math.round(s * 0.03)}px)`;
+  g.drawImage(src, 0, 0, iw, ih, 0, 0, w, h);
+  g.filter = 'none';
+  g.fillStyle = 'rgba(0,0,0,0.55)';
+  g.fillRect(0, 0, w, h);
+  // the square cover, with its edges feathered where the frame extends past it, so no hard seam shows
+  const sq = document.createElement('canvas');
+  sq.width = sq.height = s;
+  const q = sq.getContext('2d');
+  q.drawImage(src, sx, sy, side, side, 0, 0, s, s);
+  if (w !== h) {
+    const f = 0.08;
+    const m = h > w ? q.createLinearGradient(0, 0, 0, s) : q.createLinearGradient(0, 0, s, 0);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(f, 'rgba(0,0,0,1)');
+    m.addColorStop(1 - f, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    q.globalCompositeOperation = 'destination-in';
+    q.fillStyle = m; q.fillRect(0, 0, s, s);
+  }
+  g.drawImage(sq, ox, oy);
+
+  // background: 5th percentile colour of the square, darkened
+  const tiny = document.createElement('canvas');
+  tiny.width = tiny.height = 64;
+  const tg = tiny.getContext('2d', { willReadFrequently: true });
+  tg.drawImage(src, sx, sy, side, side, 0, 0, 64, 64);
+  const tp = tg.getImageData(0, 0, 64, 64).data;
+  const order = [];
+  for (let i = 0; i < 64 * 64; i++) order.push(i);
+  const lumAt = i => 0.2126 * tp[4 * i] + 0.7152 * tp[4 * i + 1] + 0.0722 * tp[4 * i + 2];
+  order.sort((a, b) => lumAt(a) - lumAt(b));
+  const pi = order[Math.floor(0.05 * order.length)];
+  const bg = [tp[4 * pi] / 255 * 0.5, tp[4 * pi + 1] / 255 * 0.5, tp[4 * pi + 2] / 255 * 0.5];
+
+  // food: luminance plus a little edge strength, at trail resolution
+  const tw = Math.max(1, Math.round(w / 2)), th = Math.max(1, Math.round(h / 2));
+  const small = document.createElement('canvas');
+  small.width = tw; small.height = th;
+  const sg = small.getContext('2d', { willReadFrequently: true });
+  sg.drawImage(cover, 0, 0, tw, th);
+  const px = sg.getImageData(0, 0, tw, th).data;
+  const lum = new Float32Array(tw * th);
+  for (let i = 0; i < tw * th; i++) lum[i] = (0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2]) / 255;
+  const L = (x, y) => lum[Math.min(th - 1, Math.max(0, y)) * tw + Math.min(tw - 1, Math.max(0, x))];
+  const food = new Float32Array(tw * th);
+  for (let y = 0; y < th; y++) {
+    for (let x = 0; x < tw; x++) {
+      const gx = -L(x - 1, y - 1) + L(x + 1, y - 1) - 2 * L(x - 1, y) + 2 * L(x + 1, y) - L(x - 1, y + 1) + L(x + 1, y + 1);
+      const gy = -L(x - 1, y - 1) - 2 * L(x, y - 1) - L(x + 1, y - 1) + L(x - 1, y + 1) + 2 * L(x, y + 1) + L(x + 1, y + 1);
+      const edge = Math.min(1, Math.hypot(gx, gy) / 2);
+      food[y * tw + x] = Math.min(1, lum[y * tw + x] + 0.3 * edge);
+    }
+  }
+  return { cover, food, bg, tw, th };
+}
+
+/* ---------- WebGL2 simulation ---------- */
+
+const VS_FULL = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const FS_AGENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uAgents;
+uniform sampler2D uTrail;
+uniform sampler2D uFood;
+uniform vec2 uSize;
+uniform ivec2 uSizeI;
+uniform float uStep;
+uniform float uSens;
+uniform float uJitter;
+uniform float uFoodW;
+uniform float uEaten;
+uniform uint uSeed;
+uniform uint uStepIdx;
+uniform int uReseed;
+uniform vec2 uSeedPos;
+uniform float uReseedFrac;
+out vec4 oState;
+
+const float SA = 0.7853982;
+const float TA = 0.7853982;
+
+uint hash(uint x) {
+  x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u;
+  return x;
+}
+float rnd(uint id, uint salt) {
+  return float(hash(hash(id * 2654435761u + uStepIdx * 16u + salt) ^ uSeed)) / 4294967296.0;
+}
+float sense(vec2 p, float a) {
+  vec2 q = fract(p + vec2(cos(a) / uSize.x, sin(a) / uSize.y) * uSens);
+  ivec2 t = min(ivec2(q * uSize), uSizeI - 1);
+  vec3 tr = texture(uTrail, q).rgb;
+  return tr.r + uFoodW * texelFetch(uFood, t, 0).r * (1.0 - uEaten * tr.b);
+}
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  uint id = uint(c.y * ${GRID} + c.x);
+  vec4 s = texelFetch(uAgents, c, 0);
+  vec2 p = s.xy;
+  float h = s.z;
+  if (uReseed == 1 && rnd(id, 1u) < uReseedFrac) {
+    p = fract(uSeedPos + (vec2(rnd(id, 2u), rnd(id, 3u)) - 0.5) * 0.02);
+    h = rnd(id, 4u) * 6.2831853;
+  }
+  float fC = sense(p, h), fL = sense(p, h + SA), fR = sense(p, h - SA);
+  float r = rnd(id, 5u);
+  if (fC > fL && fC > fR) { }
+  else if (fC < fL && fC < fR) h += (r < 0.5 ? TA : -TA);
+  else if (fL > fR) h += TA;
+  else if (fR > fL) h -= TA;
+  h += (rnd(id, 6u) - 0.5) * uJitter;
+  p = fract(p + vec2(cos(h) / uSize.x, sin(h) / uSize.y) * uStep);
+  oState = vec4(p, mod(h, 6.2831853), 0.0);
+}`;
+
+const VS_DEP = `#version 300 es
+precision highp float;
+uniform sampler2D uAgents;
+uniform sampler2D uTrail;
+out float vFresh;
+void main() {
+  vec2 p = texelFetch(uAgents, ivec2(gl_VertexID % ${GRID}, gl_VertexID / ${GRID}), 0).xy;
+  vFresh = 1.0 - 0.85 * texture(uTrail, p).b;   // eaten ground holds less trail, so live veins stay at the frontier
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  gl_PointSize = 1.0;
+}`;
+
+const FS_DEP = `#version 300 es
+precision highp float;
+uniform float uDep;
+in float vFresh;
+out vec4 o;
+void main() { o = vec4(uDep * vFresh, 0.0, 0.0, 0.0); }`;
+
+const FS_DIFF = `#version 300 es
+precision highp float;
+uniform sampler2D uTrail;
+uniform vec2 uSize;
+uniform float uDecay;
+uniform float uDiff;
+uniform float uMemDecay;
+uniform float uMemRate;
+uniform float uEatDecay;
+uniform float uEatRate;
+out vec4 o;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec2 d = 1.0 / uSize;
+  float s = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) s += texture(uTrail, uv + vec2(float(i), float(j)) * d).r;
+  vec3 c = texture(uTrail, uv).rgb;
+  float live = mix(c.r, s / 9.0, uDiff) * uDecay;
+  float mem = min(1.0, c.g * uMemDecay + min(live, 1.0) * uMemRate);
+  float eat = min(1.0, c.b * uEatDecay + min(live, 1.0) * uEatRate);
+  o = vec4(live, mem, eat, 1.0);
+}`;
+
+const FS_RENDER = `#version 300 es
+precision highp float;
+uniform sampler2D uTrail;
+uniform sampler2D uCover;
+uniform vec2 uOut;
+uniform vec3 uBg;
+out vec4 o;
+void main() {
+  vec2 uv = vec2(gl_FragCoord.x / uOut.x, 1.0 - gl_FragCoord.y / uOut.y);
+  vec2 tr = texture(uTrail, uv).rg;
+  vec3 cov = texture(uCover, uv).rgb;
+  float found = 1.0 - exp(-${REVEAL.toFixed(3)} * tr.g);
+  float vein = 1.0 - exp(-${VEIN.toFixed(3)} * tr.r);
+  vec3 hue = cov / max(max(cov.r, max(cov.g, cov.b)), 0.2);   // the cover's local hue, lifted so veins read over dark areas
+  o = vec4(min(mix(uBg, cov, found) + hue * vein * ${VEIN_GAIN.toFixed(3)} * (1.0 - 0.35 * found), 1.0), 1.0);
+}`;
+
+function makeProgram(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader error: ' + gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Link error: ' + gl.getProgramInfoLog(p));
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(p, i);
+    u[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, info.name);
+  }
+  return { p, u };
+}
+
+function makeTex(gl, internal, w, h, format, type, data, filter) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
+  return t;
+}
+
+function makeFbo(gl, tex) {
+  const f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Framebuffer incomplete');
+  return f;
+}
+
+class Sim {
+  constructor(canvas, scene, seed, w, h) {
+    canvas.width = w; canvas.height = h;
+    const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+    if (!gl) throw new Error('WebGL2 is not available in this browser.');
+    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('This browser has no float colour buffers (EXT_color_buffer_float). Use desktop Chrome.');
+    this.gl = gl; this.canvas = canvas; this.w = w; this.h = h;
+    this.tw = scene.tw; this.th = scene.th;
+    this.food = scene.food; this.bg = scene.bg;
+    this.seed = seed >>> 0;
+    gl.bindVertexArray(gl.createVertexArray());
+    this.pAgent = makeProgram(gl, VS_FULL, FS_AGENT);
+    this.pDep = makeProgram(gl, VS_DEP, FS_DEP);
+    this.pDiff = makeProgram(gl, VS_FULL, FS_DIFF);
+    this.pRender = makeProgram(gl, VS_FULL, FS_RENDER);
+    this.cover = makeTex(gl, gl.RGBA8, w, h, gl.RGBA, gl.UNSIGNED_BYTE, scene.cover, gl.LINEAR);
+    this.foodTex = makeTex(gl, gl.R32F, this.tw, this.th, gl.RED, gl.FLOAT, this.food, gl.NEAREST);
+    this.agentTex = [0, 1].map(() => makeTex(gl, gl.RGBA32F, GRID, GRID, gl.RGBA, gl.FLOAT, null, gl.NEAREST));
+    this.agentFbo = this.agentTex.map(t => makeFbo(gl, t));
+    this.trailTex = [0, 1].map(() => makeTex(gl, gl.RGBA16F, this.tw, this.th, gl.RGBA, gl.FLOAT, null, gl.LINEAR));
+    this.trailFbo = this.trailTex.map(t => makeFbo(gl, t));
+    this.readBuf = new Float32Array(this.tw * this.th * 4);
+    this.reset();
+  }
+
+  // Back to frame 0: seeded colony clusters on the bright parts of the cover, empty trail.
+  reset() {
+    const gl = this.gl, tw = this.tw, th = this.th;
+    this.rnd = mulberry32(this.seed);
+    const K = 10 + Math.floor(this.rnd() * 5);   // many small colonies, so the first second already shows growth
+    const centres = [];
+    for (let c = 0; c < K; c++) {
+      let best = -1, bx = 0.5, by = 0.5;
+      for (let j = 0; j < 64; j++) {
+        const x = this.rnd(), y = this.rnd();
+        const f = this.food[Math.floor(y * th) * tw + Math.floor(x * tw)];
+        if (f > best) { best = f; bx = x; by = y; }
+      }
+      centres.push([bx, by]);
+    }
+    const data = new Float32Array(GRID * GRID * 4);
+    for (let i = 0; i < GRID * GRID; i++) {
+      const [cx, cy] = centres[i % K];
+      const r = 0.04 * Math.sqrt(this.rnd()), a = this.rnd() * 2 * Math.PI;
+      data[4 * i] = fract(cx + r * Math.cos(a));
+      data[4 * i + 1] = fract(cy + r * Math.sin(a));
+      data[4 * i + 2] = this.rnd() * 2 * Math.PI;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.agentTex[0]);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GRID, GRID, gl.RGBA, gl.FLOAT, data);
+    for (const f of this.trailFbo) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    this.a = 0; this.t = 0; this.stepIdx = 0;
+  }
+
+  // Seeded spot for an onset: bright in the cover, least trail so far.
+  pickSeed() {
+    const buf = this.trailData(), tw = this.tw, th = this.th;
+    let best = -Infinity, bx = 0.5, by = 0.5;
+    for (let j = 0; j < 128; j++) {
+      const x = this.rnd(), y = this.rnd();
+      const i = Math.floor(y * th) * tw + Math.floor(x * tw);
+      const score = this.food[i] - 2 * buf[4 * i + 1];
+      if (score > best) { best = score; bx = x; by = y; }
+    }
+    return [bx, by];
+  }
+
+  // Advance one video frame k using its audio features f (total = frames in the clip).
+  stepFrame(k, f, total) {
+    const gl = this.gl, tw = this.tw, th = this.th;
+    const unit = tw / 540;
+    const seedPos = f.onset ? this.pickSeed() : null;
+    const step = STEP_PX * (0.8 + 0.9 * f.low) * unit;
+    const sens = SENSE_PX * (0.7 + 0.6 * f.mid) * unit;
+    const jitter = 0.3 + 0.6 * f.high;
+    const dep = DEPOSIT * (0.5 + 0.5 * f.low) * (tw * th) / REF_PX;
+    const decay = Math.pow(0.5, 1 / (HALF_LIFE_S * FPS * STEPS));
+
+    for (let s = 0; s < STEPS; s++) {
+      const P = this.pAgent;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.agentFbo[1 - this.a]);
+      gl.viewport(0, 0, GRID, GRID);
+      gl.useProgram(P.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.agentTex[this.a]); gl.uniform1i(P.u.uAgents, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.trailTex[this.t]); gl.uniform1i(P.u.uTrail, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.foodTex); gl.uniform1i(P.u.uFood, 2);
+      gl.uniform2f(P.u.uSize, tw, th);
+      gl.uniform2i(P.u.uSizeI, tw, th);
+      gl.uniform1f(P.u.uStep, step);
+      gl.uniform1f(P.u.uSens, sens);
+      gl.uniform1f(P.u.uJitter, jitter);
+      gl.uniform1f(P.u.uFoodW, FOOD_W);
+      gl.uniform1f(P.u.uEaten, EATEN);
+      gl.uniform1ui(P.u.uSeed, this.seed);
+      gl.uniform1ui(P.u.uStepIdx, this.stepIdx);
+      gl.uniform1i(P.u.uReseed, s === 0 && seedPos ? 1 : 0);
+      gl.uniform2f(P.u.uSeedPos, seedPos ? seedPos[0] : 0, seedPos ? seedPos[1] : 0);
+      gl.uniform1f(P.u.uReseedFrac, RESEED_FRAC);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      this.a = 1 - this.a;
+
+      const D = this.pDiff;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.trailFbo[1 - this.t]);
+      gl.viewport(0, 0, tw, th);
+      gl.useProgram(D.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.trailTex[this.t]); gl.uniform1i(D.u.uTrail, 0);
+      gl.uniform2f(D.u.uSize, tw, th);
+      gl.uniform1f(D.u.uDecay, decay);
+      gl.uniform1f(D.u.uDiff, DIFFUSE);
+      gl.uniform1f(D.u.uMemDecay, Math.pow(0.5, 1 / (MEM_HALF_LIFE_S * FPS * STEPS)));
+      gl.uniform1f(D.u.uMemRate, MEM_RATE * 30 * FPS / total);   // the reveal spans the clip, whatever its length
+      gl.uniform1f(D.u.uEatDecay, Math.pow(0.5, 1 / (EAT_HALF_LIFE_S * FPS * STEPS)));
+      gl.uniform1f(D.u.uEatRate, EAT_RATE);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      const Q = this.pDep;
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(Q.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.agentTex[this.a]); gl.uniform1i(Q.u.uAgents, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.trailTex[this.t]); gl.uniform1i(Q.u.uTrail, 1);
+      gl.uniform1f(Q.u.uDep, dep);
+      gl.drawArrays(gl.POINTS, 0, GRID * GRID);
+      gl.disable(gl.BLEND);
+
+      this.t = 1 - this.t;
+      this.stepIdx++;
+    }
+  }
+
+  render() {
+    const gl = this.gl, R = this.pRender;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.w, this.h);
+    gl.useProgram(R.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.trailTex[this.t]); gl.uniform1i(R.u.uTrail, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.cover); gl.uniform1i(R.u.uCover, 1);
+    gl.uniform2f(R.u.uOut, this.w, this.h);
+    gl.uniform3f(R.u.uBg, this.bg[0], this.bg[1], this.bg[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // Rendered pixels, RGBA8, bottom row first (as readPixels returns them).
+  grab() {
+    const out = new Uint8Array(this.w * this.h * 4);
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+    this.gl.readPixels(0, 0, this.w, this.h, this.gl.RGBA, this.gl.UNSIGNED_BYTE, out);
+    return out;
+  }
+
+  trailData() {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.trailFbo[this.t]);
+    gl.readPixels(0, 0, this.tw, this.th, gl.RGBA, gl.FLOAT, this.readBuf);
+    return this.readBuf;
+  }
+
+  dispose(loseContext) {
+    const gl = this.gl;
+    for (const t of [...this.agentTex, ...this.trailTex, this.foodTex, this.cover]) gl.deleteTexture(t);
+    for (const f of [...this.agentFbo, ...this.trailFbo]) gl.deleteFramebuffer(f);
+    for (const p of [this.pAgent, this.pDep, this.pDiff, this.pRender]) gl.deleteProgram(p.p);
+    if (loseContext) gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+}
+
+async function exportMp4() { throw new Error('Export is in the full version.'); }
+
+/* ---------- synthetic test inputs ---------- */
+
+function synthTrack(seconds, sr) {
+  const n = Math.round(seconds * sr), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const kt = t % 0.5;                                               // kick every 0.5 s
+    const kick = 0.9 * Math.exp(-12 * kt) * Math.sin(2 * Math.PI * (40 * kt + (80 / 30) * (1 - Math.exp(-30 * kt))));
+    const ht = (t + 0.25) % 0.5;                                      // hat on the off-beats
+    const hat = 0.12 * Math.exp(-60 * ht) * (fract(Math.sin(i * 12.9898) * 43758.5453) * 2 - 1);
+    const tone = 0.12 * Math.sin(2 * Math.PI * 440 * t);             // held mid tone
+    out[i] = kick + hat + tone;
+  }
+  return out;
+}
+
+function testCover() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0b0c'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#e9d8a6'; g.beginPath(); g.arc(170, 150, 70, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = '#c65d3b'; g.fillRect(290, 250, 140, 90);
+  g.strokeStyle = '#8fb3c4'; g.lineWidth = 10; g.beginPath(); g.arc(260, 380, 95, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+  g.fillStyle = '#f2efe9'; g.fillRect(60, 330, 30, 120);
+  return c;
+}
+
+/* ---------- self-checks ---------- */
+
+function runFrames(scene, seed, feats, frames, w, h) {
+  const canvas = document.createElement('canvas');
+  const sim = new Sim(canvas, scene, seed, w, h);
+  try {
+    for (let k = 0; k < frames; k++) sim.stepFrame(k, featAt(feats, k), feats.n);
+    sim.render();
+    return { px: sim.grab(), trail: sim.trailData().slice(), tw: sim.tw, th: sim.th, w, h, scene };
+  } finally {
+    sim.dispose(true);
+  }
+}
+
+function showReport(lines) {
+  const r = $('report');
+  r.hidden = false;
+  r.textContent = lines.join('\n');
+  console.log(r.textContent);
+}
+
+function runSelfCheck() {
+  const out = [];
+  const check = (ok, msg) => { out.push(`${ok ? 'PASS' : 'FAIL'} ${msg}`); showReport(out); };
+  try {
+    const sr = 44100;
+    const mono = synthTrack(4, sr);
+    const feats = analyse(mono, sr, 0, 4 * FPS);
+    const n = feats.n;
+    const lenOK = [feats.low, feats.mid, feats.high, feats.flux, feats.onset].every(a => a.length === 120) && n === 120;
+    const kicks = [];
+    let kickOK = true;
+    for (let f = 0; f < 120; f += 15) {
+      let best = f, bv = -1;
+      for (let i = f; i < Math.min(n, f + 15); i++) if (feats.low[i] > bv) { bv = feats.low[i]; best = i; }
+      kicks.push(best - f);
+      if (best - f < 0 || best - f > 2) kickOK = false;
+    }
+    check(lenOK && kickOK, `1 analysis: arrays of ${n} frames; low peak after each of 8 kicks at frame offsets [${kicks.join(', ')}] (limit 2)`);
+
+    const scene = buildScene(testCover(), 270, 480);
+    const A = runFrames(scene, 7, feats, 60, 270, 480);
+    const B = runFrames(scene, 7, feats, 60, 270, 480);
+    const C = runFrames(scene, 8, feats, 60, 270, 480);
+
+    let sum = 0;
+    for (let i = 0; i < A.tw * A.th; i++) sum += Math.min(1, A.trail[4 * i]);
+    const mean = sum / (A.tw * A.th);
+    check(mean > 0.01 && mean < 0.9, `2 trail after 60 frames: mean density ${mean.toFixed(4)} (must be between 0.01 and 0.9)`);
+
+    let same = A.px.length === B.px.length;
+    for (let i = 0; same && i < A.px.length; i++) if (A.px[i] !== B.px[i]) same = false;
+    let diffCount = 0;
+    for (let i = 0; i < A.px.length; i++) if (A.px[i] !== C.px[i]) diffCount++;
+    check(same && diffCount > 0, `3 determinism: same seed identical on frame 60: ${same}; seed 8 differs in ${diffCount} of ${A.px.length} bytes`);
+
+    const bgq = scene.bg.map(v => Math.round(v * 255));
+    const { w, h, tw, th, trail, px } = A;
+    let checked = 0, bad = 0;
+    const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    for (let r = 0; r < h; r++) {
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w, v = 1 - (r + 0.5) / h;
+        const x0 = cl(Math.floor(u * tw - 0.5), 0, tw - 1), x1 = cl(x0 + 1, 0, tw - 1);
+        const y0 = cl(Math.floor(v * th - 0.5), 0, th - 1), y1 = cl(y0 + 1, 0, th - 1);
+        const empty = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].every(([X, Y]) => trail[4 * (Y * tw + X)] === 0 && trail[4 * (Y * tw + X) + 1] === 0);
+        if (!empty) continue;
+        checked++;
+        const i = 4 * (r * w + x);
+        if (Math.abs(px[i] - bgq[0]) > 1 || Math.abs(px[i + 1] - bgq[1]) > 1 || Math.abs(px[i + 2] - bgq[2]) > 1) bad++;
+      }
+    }
+    check(checked > 0 && bad === 0, `4 reveal: ${checked} output pixels with no trail under them are background colour; ${bad} are not`);
+  } catch (e) {
+    out.push('FAIL error: ' + e.message);
+    showReport(out);
+  }
+}
+
+async function runExportCheck() {
+  const out = [];
+  const check = (ok, msg) => { out.push(`${ok ? 'PASS' : 'FAIL'} ${msg}`); showReport(out); };
+  try {
+    const sr = 44100;
+    const mono = synthTrack(4, sr);
+    const feats = analyse(mono, sr, 0, 2 * FPS);
+    const scene = buildScene(testCover(), 270, 480);
+    const t0 = performance.now();
+    const bytes = await exportMp4({ scene, feats, seed: 7, w: 270, h: 480, src: { channels: [mono], sampleRate: sr, startSec: 0 } }, null);
+    const ftyp = String.fromCharCode(...bytes.slice(4, 8)) === 'ftyp';
+    check(ftyp && bytes.length > 1000, `5 export: 2 s at 270x480, ${bytes.byteLength} bytes, box at byte 4 is ftyp: ${ftyp}, took ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  } catch (e) {
+    check(false, 'export error: ' + e.message);
+  }
+}
+
+/* ---------- page ---------- */
+
+const state = { buf: null, mono: null, img: null };
+let live = null;
+
+function setStatus(t) { $('status').textContent = t; }
+function ready() {
+  if (!state.buf || !state.img) { setStatus('Choose an audio file and a cover image first.'); return false; }
+  return true;
+}
+function setBusy(b) {
+  $('preview').disabled = b;
+  const ex = $('export');
+  if (ex) ex.disabled = b;
+}
+function readCfg() {
+  const [w, h] = $('format').value === '916' ? [1080, 1920] : [1080, 1080];
+  // keep the clip inside the track: no silent tail, no start past the end
+  const dur = state.buf ? state.buf.duration : Infinity;
+  const len = Math.min(Number($('length').value) === 15 ? 15 : 30, Math.max(1, Math.floor(dur)));
+  return {
+    w, h, len, n: len * FPS,
+    start: Math.min(Math.max(0, Number($('start').value) || 0), Math.max(0, dur - len)),
+    seed: Math.trunc(Number($('seed').value)) || 0,
+  };
+}
+
+function stopLive() {
+  if (!live) return;
+  cancelAnimationFrame(live.raf);
+  try { live.src.stop(); } catch (e) { /* already ended */ }
+  live.ctx.close();
+  live.sim.dispose(false);
+  live = null;
+}
+
+function tickLive() {
+  const L = live;
+  if (!L) return;
+  const target = Math.min(L.n, Math.max(0, Math.floor((L.ctx.currentTime - L.t0) * FPS)));
+  let steps = 0;
+  while (L.cur < target && steps < 4) {
+    L.sim.stepFrame(L.cur, featAt(L.feats, L.cur), L.n);
+    L.cur++; steps++;
+  }
+  if (steps) L.sim.render();
+  if (L.cur >= L.n) { stopLive(); setStatus('Preview finished.'); return; }
+  L.raf = requestAnimationFrame(tickLive);
+}
+
+function startPreview() {
+  if (!ready()) return;
+  stopLive();
+  const c = readCfg();
+  setStatus('Previewing. The picture follows the audio, so it may lag on a slow machine.');
+  const feats = analyse(state.mono, state.buf.sampleRate, c.start, c.n);
+  const scene = buildScene(state.img, c.w, c.h);
+  const sim = new Sim($('view'), scene, c.seed, c.w, c.h);
+  const ctx = new AudioContext();
+  const src = ctx.createBufferSource();
+  src.buffer = state.buf;
+  src.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.1;
+  src.start(t0, c.start, c.len);
+  live = { sim, ctx, src, t0, cur: 0, n: c.n, feats, raf: 0 };
+  live.raf = requestAnimationFrame(tickLive);
+}
+
+async function startExport() {
+  if (!ready()) return;
+  stopLive();
+  setBusy(true);
+  try {
+    const c = readCfg();
+    setStatus('Analysing audio…');
+    const feats = analyse(state.mono, state.buf.sampleRate, c.start, c.n);
+    const scene = buildScene(state.img, c.w, c.h);
+    const chans = [];
+    for (let i = 0; i < state.buf.numberOfChannels; i++) chans.push(state.buf.getChannelData(i));
+    const bytes = await exportMp4({
+      scene, feats, seed: c.seed, w: c.w, h: c.h,
+      src: { channels: chans, sampleRate: state.buf.sampleRate, startSec: c.start },
+    }, (k, n) => setStatus(`Exporting frame ${k} of ${n}…`));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `overgrow-${c.seed}.mp4`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setStatus(`Done. overgrow-${c.seed}.mp4, ${(bytes.byteLength / 1e6).toFixed(1)} MB.`);
+  } catch (e) {
+    setStatus('Export failed: ' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function loadAudio(file) {
+  setStatus('Reading audio…');
+  try {
+    const ac = new AudioContext();
+    const buf = await ac.decodeAudioData(await file.arrayBuffer());
+    ac.close();
+    const mono = new Float32Array(buf.length);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < buf.length; i++) mono[i] += d[i] / buf.numberOfChannels;
+    }
+    state.buf = buf;
+    state.mono = mono;
+    $('start').value = loudestStart(mono, buf.sampleRate, 30).toFixed(1);
+    setStatus(state.img ? 'Ready. Preview it or export the MP4.' : 'Audio loaded. Now choose a cover image.');
+  } catch (e) {
+    setStatus('Could not read that audio file.');
+  }
+}
+
+async function loadCover(file) {
+  setStatus('Reading cover…');
+  try {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+    state.img = img;
+    setStatus(state.buf ? 'Ready. Preview it or export the MP4.' : 'Cover loaded. Now choose an audio file.');
+  } catch (e) {
+    setStatus('Could not read that image.');
+  }
+}
+
+function routeFile(file) {
+  if (file.type.startsWith('image/') || /\.(jpe?g|png)$/i.test(file.name)) return loadCover(file);
+  if (file.type.startsWith('audio/') || /\.(mp3|wav|m4a|flac|aac|ogg)$/i.test(file.name)) return loadAudio(file);
+  setStatus('That file type is not supported.');
+}
+
+function init() {
+  const probe = document.createElement('canvas').getContext('webgl2');
+  if (!probe || !probe.getExtension('EXT_color_buffer_float')) {
+    const f = $('fatal');
+    f.hidden = false;
+    f.textContent = 'Overgrow needs desktop Chrome with WebGL2 and float colour buffers. This browser does not offer them, so nothing can be drawn.';
+    setBusy(true);
+    return;
+  }
+  $('preview').onclick = startPreview;
+  $('stop').onclick = () => { stopLive(); setStatus('Stopped.'); };
+  if (EXPORT_ENABLED) {
+    $('export').onclick = startExport;
+  } else {
+    const a = document.createElement('a');
+    a.href = BUY_URL;
+    a.textContent = 'Get the export version';
+    a.className = 'button';
+    $('export').replaceWith(a);
+  }
+  $('audio').onchange = e => e.target.files[0] && loadAudio(e.target.files[0]);
+  $('cover').onchange = e => e.target.files[0] && loadCover(e.target.files[0]);
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    for (const f of e.dataTransfer.files) routeFile(f);
+  });
+  const st = new URLSearchParams(location.search).get('selftest');
+  if (st === '1') runSelfCheck();
+  if (st === 'export') runExportCheck();
+}
+
+window.Overgrow = { FPS, analyse, featAt, loudestStart, buildScene, Sim, exportMp4, synthTrack, testCover };
+init();
+</script>
+</body>
+</html>
+</content>
