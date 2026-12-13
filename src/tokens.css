@@ -1,0 +1,22 @@
+/* Shared colour tokens for the site chrome: home, About, 404, Neural Physarum.
+   Experiment pages keep their own palettes; pager.css and casestudy.css stay neutral on purpose. */
+:root {
+  --bg: #090909;
+  /* Text, brightest to faintest. --ink-4 is the floor for readable text (5.6:1 on --bg). */
+  --ink: #f3f3f3;
+  --ink-2: #ddd;
+  --ink-3: #b3b3b3;
+  --ink-4: #8c8c8c;
+  /* Rules and outlines */
+  --line: #262626;        /* dividers */
+  --line-strong: #4a4a4a; /* control outlines, link underlines */
+  --line-hover: #6a6a6a;
+  /* Light pill buttons */
+  --fill: #ececec;
+  --on-fill: #0b0b0b;
+  /* Amber: sound and the one primary action on a piece */
+  --accent: #ffb054;
+  --accent-hover: #ffc47e;
+  --on-accent: #120b02;
+  --focus: #e8e8e8;
+}
