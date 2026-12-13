@@ -117,7 +117,7 @@ html:has(body.home) { scroll-padding-top: 88px; scroll-behavior: auto; }
   .offer .label { padding: 10px 4px; }
   .o-live { --x: 8%; --y: 18%; }
   .o-inst { --x: 92%; --y: 50%; }
-  .o-comm { --x: 12%; --y: 82%; }
+  .o-comm { --x: 12%; --y: 74%; }
   .home .hero-text { position: static; width: auto; padding: 18px 5% 0; pointer-events: auto; }
   .home .hero .byline { margin-bottom: 10px !important; font-size: .74rem !important; }
   .home h1 { font-size: 1.55rem; margin-bottom: 12px; }

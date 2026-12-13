@@ -28,8 +28,13 @@ const HUNGER = 0.9945                  // energy kept per step: half gone after 
 const STARVED = 0.06                   // trail a spent agent still leaves
 const SCENT = 8                        // how hard a spent agent is pulled toward food, in trail units
 const VISITOR = 3                      // the visitor's food smells this much stronger than an offer's
+// Food runs out, as it does for the real organism: every agent that feeds at a source takes a bite. An
+// emptied source goes quiet and regrows before it opens again, so the network abandons a node, settles
+// on the other two, then reaches back when it returns. Three stocks, three independent clocks.
+const BITE = 0.0000014                 // stock one feeding agent takes, per step (a busy source lasts about 25 s)
+const REGROW = 1 / (60 * 9)            // a closed source refills in about 9 seconds
 
-let W, H, N, ax, ay, ah, ae, scent, reach2, trail, next, glow, mask, off, octx, img, foodR, ctx, canvas
+let W, H, N, ax, ay, ah, ae, scents, reach2, trail, next, glow, mask, off, octx, img, foodR, ctx, canvas
 let nodes = []                                   // the three offers
 const food = { x: 0.5, y: 0.5, life: 0 }         // the visitor's source, in stage fractions
 
@@ -53,14 +58,17 @@ function setup() {
   }
   nodes = [...stage.querySelectorAll('.offer')].map((el) => {
     const b = el.querySelector('.dot').getBoundingClientRect()
-    return { x: (b.left + b.width / 2 - r.left) * kx, y: (b.top + b.height / 2 - r.top) * ky, boost: 0 }
+    return { x: (b.left + b.width / 2 - r.left) * kx, y: (b.top + b.height / 2 - r.top) * ky, boost: 0, stock: 1, open: true, bites: 0 }
   })
+  nodes.forEach((n, i) => { n.stock = [1, 0.75, 0.5][i] })   // staggered, so the first emptying comes early and alone
 
   // Food can be smelt from a distance; only hungry agents follow the smell
-  scent = new Float32Array(W * H); reach2 = (W / 7) ** 2
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    for (const n of nodes) scent[y * W + x] += 1 / (1 + ((x - n.x) ** 2 + (y - n.y) ** 2) / reach2)
-  }
+  reach2 = (W / 7) ** 2
+  scents = nodes.map((n) => {
+    const a = new Float32Array(W * H)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[y * W + x] = 1 / (1 + ((x - n.x) ** 2 + (y - n.y) ** 2) / reach2)
+    return a
+  })
 
   let s = 7
   const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647)
@@ -97,18 +105,21 @@ function feedback(density) {
   driver.baselineOffset = 0.25 * Math.tanh(drive)
 }
 
-let fx = 0, fy = 0, fOn = 0   // the visitor's food in cells, set each step
+let fx = 0, fy = 0, fOn = 0, w0 = 1, w1 = 1, w2 = 1   // the visitor's food in cells, and each source's smell, set each step
+// The frame is the dish wall, like the words: nothing smells or crosses past it
 const sense = (x, y, hunger) => {
-  const c = ((y + H) % H | 0) * W + ((x + W) % W | 0)
+  if (x < 0 || y < 0 || x >= W || y >= H) return -1
+  const c = (y | 0) * W + (x | 0)
   if (mask[c]) return -1
   if (hunger === 0) return trail[c]
-  return trail[c] + hunger * (scent[c] + fOn / (1 + ((x - fx) ** 2 + (y - fy) ** 2) / reach2))
+  return trail[c] + hunger * (scents[0][c] * w0 + scents[1][c] * w1 + scents[2][c] * w2 + fOn / (1 + ((x - fx) ** 2 + (y - fy) ** 2) / reach2))
 }
 
 function feed(cx, cy, amount, warm) {
   for (let y = -foodR; y <= foodR; y++) for (let x = -foodR; x <= foodR; x++) {
-    if (x * x + y * y > foodR * foodR) continue
-    const c = (((cy + y) | 0) + H) % H * W + (((cx + x) | 0) + W) % W
+    const px = (cx + x) | 0, py = (cy + y) | 0
+    if (x * x + y * y > foodR * foodR || px < 0 || py < 0 || px >= W || py >= H) continue
+    const c = py * W + px
     trail[c] += amount
     glow[c] += warm
   }
@@ -121,7 +132,15 @@ function step() {
   const turn = 0.05 * Math.PI + rate * 0.3 * 0.35 * Math.PI
   const bursting = driver.burst > 0.15
 
-  for (const n of nodes) { feed(n.x, n.y, FOOD * (1 + 2 * n.boost), n.boost); n.boost *= 0.97 }
+  for (const n of nodes) {
+    if (n.open) { n.stock -= n.bites * BITE; if (n.stock <= 0) { n.stock = 0; n.open = false } }
+    else if ((n.stock += REGROW) >= 1) { n.stock = 1; n.open = true }
+    n.bites = 0
+    if (n.open) feed(n.x, n.y, FOOD * (0.3 + 0.7 * n.stock) * (1 + 2 * n.boost), n.boost)
+    n.boost *= 0.97
+  }
+  const smell = (n) => (n.open ? 0.3 + 0.7 * n.stock : 0)
+  w0 = smell(nodes[0]); w1 = smell(nodes[1]); w2 = smell(nodes[2])
   const live = food.life > 0
   fx = food.x * W; fy = food.y * H; fOn = live ? VISITOR * Math.min(1, food.life) : 0
   if (live) { feed(fx, fy, FOOD * 1.4 * Math.min(1, food.life), 0); food.life -= STEP_DT }
@@ -131,8 +150,10 @@ function step() {
   for (let i = 0; i < N; i++) {
     const x = ax[i], y = ay[i], h = ah[i]
     let e = ae[i] * HUNGER
-    if ((x - n0.x) ** 2 + (y - n0.y) ** 2 < eat || (x - n1.x) ** 2 + (y - n1.y) ** 2 < eat ||
-        (x - n2.x) ** 2 + (y - n2.y) ** 2 < eat || (live && (x - fx) ** 2 + (y - fy) ** 2 < eat)) e = 1
+    if (n0.open && (x - n0.x) ** 2 + (y - n0.y) ** 2 < eat) { e = 1; n0.bites++ }
+    else if (n1.open && (x - n1.x) ** 2 + (y - n1.y) ** 2 < eat) { e = 1; n1.bites++ }
+    else if (n2.open && (x - n2.x) ** 2 + (y - n2.y) ** 2 < eat) { e = 1; n2.bites++ }
+    else if (live && (x - fx) ** 2 + (y - fy) ** 2 < eat) e = 1
     ae[i] = e
     const hg = (1 - e) * SCENT
     const f = sense(x + Math.cos(h) * dist, y + Math.sin(h) * dist, hg)
@@ -143,9 +164,9 @@ function step() {
     else if (f < l && f < r) nh += (Math.random() < 0.5 ? -1 : 1) * turn
     else if (l > r) nh -= turn
     else nh += turn
-    const nx = (x + Math.cos(nh) + W) % W, ny = (y + Math.sin(nh) + H) % H
+    const nx = x + Math.cos(nh), ny = y + Math.sin(nh)
     const c = (ny | 0) * W + (nx | 0)
-    if (mask[c]) { ah[i] = Math.random() * Math.PI * 2; continue }   // words are walls
+    if (nx < 0 || ny < 0 || nx >= W || ny >= H || mask[c]) { ah[i] = Math.random() * Math.PI * 2; continue }   // walls
     ax[i] = nx; ay[i] = ny; ah[i] = nh
     trail[c] += deposit * (STARVED + e)
     if (bursting) glow[c] += driver.burst * 0.6 * e
@@ -153,9 +174,9 @@ function step() {
 
   let sum = 0
   for (let y = 0; y < H; y++) {
-    const ym = ((y - 1 + H) % H) * W, y0 = y * W, yp = ((y + 1) % H) * W
+    const ym = Math.max(0, y - 1) * W, y0 = y * W, yp = Math.min(H - 1, y + 1) * W
     for (let x = 0; x < W; x++) {
-      const xm = (x - 1 + W) % W, xp = (x + 1) % W
+      const xm = Math.max(0, x - 1), xp = Math.min(W - 1, x + 1)
       const blur = (trail[ym + xm] + trail[ym + x] + trail[ym + xp] + trail[y0 + xm] + trail[y0 + x] + trail[y0 + xp] + trail[yp + xm] + trail[yp + x] + trail[yp + xp]) / 9
       const v = mask[y0 + x] ? 0 : (trail[y0 + x] * (1 - DIFFUSE) + blur * DIFFUSE) * DECAY
       next[y0 + x] = v
@@ -292,6 +313,7 @@ function runField() {
 
 // Self-check (?check): the rules that keep the page usable, and the cost of one step here
 if (stage && q.has('check')) addEventListener('load', () => setTimeout(() => {
+  window.__nodes = nodes
   let inVoid = 0
   for (let i = 0; i < N; i++) if (mask[(ay[i] | 0) * W + (ax[i] | 0)]) inVoid++
   console.assert(inVoid === 0, 'agents inside a wall', inVoid)
