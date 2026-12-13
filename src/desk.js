@@ -180,7 +180,7 @@ setInterval(() => { if (!document.hidden && four) show(); }, 30000); // keep "br
 // ---- Get in touch ----
 // A mailto with the picked service in the subject. The address is put together here, not written in
 // the HTML, so Cloudflare's email obfuscation doesn't rewrite the link.
-const EMAIL = ''; // waiting on Ben's address: until it's set the button stays an in-page link
+const EMAIL = ['benj.chiasson', 'gmail.com'].join('@');
 const mail = document.getElementById('mail');
 const form = document.getElementById('contact-form');
 const setMail = () => {
