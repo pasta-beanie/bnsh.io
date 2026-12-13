@@ -1,7 +1,13 @@
 <!doctype html>
-<html lang="en" class="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Ben Chiasson, neuroscientist and creative coder in London. Systems you can see, hear and play with. Available for live audiovisual sets, interactive installations and creative commissions." />
@@ -42,7 +48,7 @@
       <span class="mb-status">
         <span><span class="live" aria-hidden="true">●</span> on air</span>
         <time class="clock" id="clock">--:--</time>
-        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span><span class="tog-label">Light</span></button>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
       </span>
     </header>
 

@@ -40,3 +40,16 @@ function draw() {
 
 draw();
 new ResizeObserver(draw).observe(canvas);
+
+// Light/Dark toggle. The <head> script already set the class; this keeps the button in step and saves a choice.
+const root = document.documentElement;
+const theme = document.getElementById('theme');
+const sync = () => theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+sync();
+theme.addEventListener('click', () => {
+  const next = root.classList.contains('dark') ? 'light' : 'dark';
+  root.className = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+  sync();
+  draw();
+});
