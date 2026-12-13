@@ -190,16 +190,14 @@ function step() {
   feedback(sum / (W * H))
 }
 
-// Same look as the piece's page: log tone map, cool trail, warm only where a burst is
+// Monochrome: log tone map, white trail on the page's black; a burst only makes it brighter
 function render() {
   const d = img.data
   const k = 1 / Math.log1p(150)
   for (let i = 0, p = 0; i < W * H; i++, p += 4) {
     const t = Math.min(1, Math.log1p(trail[i]) * k)
     const g = Math.min(1, glow[i] * 0.35) * t
-    d[p] = 9 + 120 * t * (1 - g) + 255 * g
-    d[p + 1] = 9 + 150 * t * (1 - g) + 170 * g
-    d[p + 2] = 9 + 185 * t * (1 - g) + 90 * g
+    d[p] = d[p + 1] = d[p + 2] = 9 + 246 * (0.8 * t + 0.2 * g)
     d[p + 3] = 255
   }
   octx.putImageData(img, 0, 0)
