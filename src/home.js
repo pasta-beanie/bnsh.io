@@ -64,11 +64,7 @@ function setup() {
 
   // Food can be smelt from a distance; only hungry agents follow the smell
   reach2 = (W / 7) ** 2
-  scents = nodes.map((n) => {
-    const a = new Float32Array(W * H)
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[y * W + x] = 1 / (1 + ((x - n.x) ** 2 + (y - n.y) ** 2) / reach2)
-    return a
-  })
+  scents = []   // filled one source per slice by smellOf(), before the first step
 
   let s = 7
   const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647)
@@ -83,6 +79,12 @@ function setup() {
   const dpr = Math.min(devicePixelRatio || 1, 2)
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr)
   loop.ready = false
+}
+
+function smellOf(n) {
+  const a = new Float32Array(W * H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[y * W + x] = 1 / (1 + ((x - n.x) ** 2 + (y - n.y) ** 2) / reach2)
+  return a
 }
 
 // Synthetic driver and closed loop, unchanged from the Neural Physarum page
@@ -285,7 +287,9 @@ function runField() {
     const g = gen
     const slice = () => {
       if (g !== gen) return   // a newer start took over
-      for (let k = Math.min(n, 4); k > 0; k--, n--) step()
+      if (scents.length < nodes.length) { scents.push(smellOf(nodes[scents.length])); setTimeout(slice, 0); return }
+      const t0 = performance.now()
+      while (n > 0 && performance.now() - t0 < 8) { step(); n-- }   // short slices, even on a slow CPU
       if (n > 0) setTimeout(slice, 0); else done()
     }
     slice()
