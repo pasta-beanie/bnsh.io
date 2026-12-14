@@ -23,7 +23,7 @@ a:hover { background: var(--ink); color: var(--paper); }
 .mb-links .brand { font-weight: 700; }
 .mb-status { margin-left: auto; display: flex; gap: 18px; align-items: center; padding-left: 6px; font-size: 14px; }
 .clock { font-variant-numeric: tabular-nums; }
-.tog { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); font: 14px 'IBM Plex Mono', monospace; cursor: pointer; }
+.tog { text-transform: none; letter-spacing: normal; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); font: 14px 'IBM Plex Mono', monospace; cursor: pointer; }
 .tog:hover { background: var(--ink); color: var(--paper); }
 .sw { width: 26px; height: 12px; border: 1px solid currentColor; border-radius: 7px; position: relative; }
 .sw i { position: absolute; top: 1px; left: 1px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
