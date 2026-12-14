@@ -1,0 +1,69 @@
+/* bnsh.io experiment pages: the Mac chrome over each piece. Load after the page's own style.css.
+   The artwork (canvas or SVG) keeps its own palette on a black screen; everything a visitor reads or
+   presses goes 1-bit. The !important rules override the pages' old greys without touching their code. */
+
+/* The pages' old top-nav rules (nav, .brand, button) must not reach the menu bar */
+.menubar nav.mb-links { position: static; inset: auto; padding: 0; pointer-events: auto; justify-content: flex-start; background: none; border: 0; z-index: auto; }
+.menubar .brand { font-size: inherit; gap: 0; }
+.menubar .tog { border-radius: 0; font-size: 14px; }
+
+/* Full-screen pieces (Lorenz, Flower Star & Cube, sonic-bin): the canvas is the desktop, the
+   menu bar sits on top and the panel is a window. */
+body.app { overflow: hidden; background: #000; }
+body.app .menubar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; }
+.app-win { position: fixed; z-index: 2; display: flex; flex-direction: column; padding: 0 !important;
+  overflow: hidden !important; background: var(--paper) !important; border: 1px solid var(--ink) !important;
+  border-radius: 0 !important; box-shadow: 2px 2px 0 var(--ink) !important; backdrop-filter: none !important; }
+.app-win[hidden] { display: none !important; }
+.app-win > .bar { flex: none; }
+.app-body { overflow-y: auto; padding: 20px 22px 22px; }
+.app-toggle { position: fixed; z-index: 4; right: 16px; bottom: 16px; }
+
+/* Desk pages (Chaotic Characters, Neural Physarum, Celestial Clock): windows on the dotted desktop. */
+.screen { background: #000; }
+
+/* 1-bit text and controls */
+.mac-ui, .mac-ui * { font-family: 'IBM Plex Mono', ui-monospace, monospace !important; }
+.mac-ui { color: var(--ink); font-size: 14px; line-height: 1.6; }
+.mac-ui :is(p, span, label, legend, dt, dd, figcaption, output, strong, em, b, h1, h2, h3, li, small, summary, var, kbd, time, a, sub, sup) {
+  color: var(--ink) !important; opacity: 1 !important; }
+.mac-ui :is(h1, h2) { letter-spacing: 0 !important; font-weight: 500 !important; }
+.mac-ui h1 { font-size: 26px !important; line-height: 1.15 !important; }
+.mac-ui h2 { font-size: 18px !important; }
+.mac-ui :is(.eyebrow, legend, summary, dt) { letter-spacing: .04em !important; text-transform: none !important; font-size: 12px !important; }
+.mac-ui a { text-decoration: underline !important; text-underline-offset: 3px; }
+.mac-ui a:hover { background: var(--ink); color: var(--paper) !important; }
+.mac-ui :is(fieldset, section, details, nav.pager, .readout, header, footer, hr, .stage, figure) { border-color: var(--ink) !important; }
+.mac-ui :is(.equations) { border-image: none !important; border-left: 2px solid var(--ink) !important; }
+
+.mac-ui button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px;
+  border: 2px solid var(--ink) !important; border-radius: 8px !important; background: var(--paper) !important;
+  color: var(--ink) !important; font-size: 13px !important; cursor: pointer; }
+.mac-ui button:hover:not(:disabled), .mac-ui button[aria-pressed="true"] { background: var(--ink) !important; color: var(--paper) !important; }
+.mac-ui button:is(.primary, .lab-primary) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink) !important; margin: 2px; }
+.mac-ui button:disabled { opacity: .55; cursor: default; }
+.mac-ui :is(input[type="number"], input[type="text"], select, textarea) { background: var(--paper) !important; color: var(--ink) !important;
+  border: 1px solid var(--ink) !important; border-radius: 0 !important; box-shadow: inset 1px 1px 0 var(--ink); }
+.mac-ui input[type="range"], .mac-ui input[type="checkbox"], .mac-ui input[type="radio"] { accent-color: var(--ink); }
+.mac-ui kbd { border: 1px solid var(--ink) !important; border-radius: 3px; padding: 0 4px; background: var(--paper) !important; }
+
+/* About this project + the links between experiments */
+.mac-ui details.case-study, .mac-ui nav.pager { border-top: 1px solid var(--ink) !important; }
+.mac-ui .case-study .tern path { stroke: var(--ink); stroke-opacity: 1; }
+.mac-ui .case-study .tern circle { fill: var(--ink); }
+
+@media (pointer: coarse) { .mac-ui button { min-height: 44px; } }
+@media (max-width: 720px) { .app-body { padding: 16px; } .app-toggle { top: 104px; bottom: auto; } }
+
+/* Scrolling pages: the whole piece in one window on the desk */
+:root:has(body.doc) { background: var(--paper); }
+body.doc { background: var(--paper); }
+.doc-win { width: 100%; max-width: 1080px; align-self: center; }
+.doc-body { padding: 28px 32px 36px; }
+.mac-ui .screen { background: #000 !important; }
+@media (max-width: 640px) { .doc-body { padding: 20px 16px 24px; } }
+
+/* Celestial Clock keeps its own engraved dark palette inside its window */
+.clock-win { width: 100%; }
+.clock-app { padding-bottom: 72px; } /* room above its fixed time bar */
+.mac-ui button.chosen { background: var(--ink) !important; color: var(--paper) !important; opacity: 1; }

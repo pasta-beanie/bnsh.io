@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
     <meta name="description" content="Invented glyphs from no language, drawn one at a time from a pair of chaotic logistic maps." />
     <title>Chaotic Characters · bnsh.io</title>
     <link rel="stylesheet" href="/src/pager.css" />
@@ -22,124 +27,152 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
+    <link rel="stylesheet" href="/src/mac-app.css" />
   </head>
-  <body>
-    <main>
-      <nav>
-        <a class="brand" href="../"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-        <div class="nav-links">
-          <a href="#how">How it works ↓</a>
-          <a href="/#contact">Work together</a>
-        </div>
+  <body class="doc">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
       </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
 
-      <header>
-        <p class="eyebrow">03 / ASEMIC WRITING FROM CHAOS</p>
-        <h1>Chaotic <em>Characters</em></h1>
-        <p class="intro">
-          Characters from a script that never existed. Each one is drawn stroke by stroke from two copies
-          of the simplest chaotic equation, so it looks like writing but belongs to no language and
-          says nothing at all.
-        </p>
-      </header>
+    <main class="desk">
+      <div class="desk-inner">
+        <div id="content" class="win mac-ui doc-win">
+          <div class="bar"><span class="cbox"></span><b>Chaotic Characters</b><span class="zbox"></span></div>
+          <div class="doc-body">
 
-      <section class="generator">
-        <div class="stage">
-          <div class="glyph" id="glyph" aria-live="polite"></div>
-          <button type="button" id="generate" class="primary">Generate a character</button>
-          <p class="hint on-fine">or press <kbd>Space</kbd></p>
-        </div>
+          <header>
+            <p class="eyebrow">03 / ASEMIC WRITING FROM CHAOS</p>
+            <h1>Chaotic <em>Characters</em></h1>
+            <p class="intro">
+              Characters from a script that never existed. Each one is drawn stroke by stroke from two copies
+              of the simplest chaotic equation, so it looks like writing but belongs to no language and
+              says nothing at all.
+            </p>
+          </header>
 
-        <figure class="cobweb">
-          <canvas id="cobweb" aria-label="Cobweb diagram of the logistic map iterations behind the last character"></canvas>
-          <figcaption>
-            Cobweb diagram of the logistic map behind the last character. Each bounce off the
-            parabola is one step of <var>x</var> ↦ 4<var>x</var>(1 − <var>x</var>), and every stroke,
-            curve and dot was decided by these numbers.
-            <span id="cobweb-note"></span>
-          </figcaption>
-        </figure>
-      </section>
+          <section class="generator">
+            <div class="stage">
+              <div class="glyph screen" id="glyph" aria-live="polite"></div>
+              <button type="button" id="generate" class="primary">Generate a character</button>
+              <p class="hint on-fine">or press <kbd>Space</kbd></p>
+            </div>
 
-      <section class="history" aria-label="Generated characters">
-        <div class="history-head">
-          <span class="eyebrow">MANUSCRIPT · <output id="count">0</output></span>
-          <div class="buttons">
-            <button type="button" id="download">Download SVG</button>
-            <button type="button" id="clear">Clear</button>
+            <figure class="cobweb">
+              <canvas id="cobweb" class="screen" aria-label="Cobweb diagram of the logistic map iterations behind the last character"></canvas>
+              <figcaption>
+                Cobweb diagram of the logistic map behind the last character. Each bounce off the
+                parabola is one step of <var>x</var> ↦ 4<var>x</var>(1 − <var>x</var>), and every stroke,
+                curve and dot was decided by these numbers.
+                <span id="cobweb-note"></span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="history" aria-label="Generated characters">
+            <div class="history-head">
+              <span class="eyebrow">MANUSCRIPT · <output id="count">0</output></span>
+              <div class="buttons">
+                <button type="button" id="download">Download SVG</button>
+                <button type="button" id="clear">Clear</button>
+              </div>
+            </div>
+            <div id="sequence" class="sequence screen"></div>
+          </section>
+
+          <section class="settings">
+            <label>
+              Style
+              <select id="style">
+                <option value="mixed" selected>Mixed</option>
+                <option value="angular">Angular</option>
+                <option value="flowing">Flowing</option>
+              </select>
+            </label>
+            <label>
+              <span class="range-label">Complexity <output id="complexity-out">3</output></span>
+              <input type="range" id="complexity" min="1" max="5" step="1" value="3" />
+            </label>
+            <label class="wide">
+              Seed
+              <span class="seed-row">
+                <input type="text" id="seed" spellcheck="false" />
+                <button type="button" id="reseed">New</button>
+              </span>
+            </label>
+            <dl class="state">
+              <div><dt><var>x</var></dt><dd id="state-x">—</dd></div>
+              <div><dt><var>y</var></dt><dd id="state-y">—</dd></div>
+              <div><dt>Steps</dt><dd id="state-n">0</dd></div>
+            </dl>
+          </section>
+
+          <section id="how" class="how">
+            <h2>How it works</h2>
+            <div class="equation">
+              <p><var>x</var><sub><var>n</var>+1</sub> = 4 <var>x</var><sub><var>n</var></sub>(1 − <var>x</var><sub><var>n</var></sub>)</p>
+              <p><var>u</var> = <sup>2</sup>⁄<sub>π</sub> arcsin √<var>x</var></p>
+            </div>
+            <ol>
+              <li>
+                <strong>Seed.</strong> The seed text is hashed into two starting values, <var>x</var>₀ and
+                <var>y</var>₀, between 0 and 1. Change a single letter and both start somewhere else.
+              </li>
+              <li>
+                <strong>Stir.</strong> Each map is iterated several times for every number it gives out. At
+                <var>r</var> = 4 the logistic map doubles any error on average every step, so after a few dozen
+                steps the starting digits are completely forgotten.
+              </li>
+              <li>
+                <strong>Flatten.</strong> The map spends most of its time near 0 and 1. The arcsine change
+                of variables turns its values into a uniform <var>u</var>, and bits from deep inside both maps
+                are combined with XOR.
+              </li>
+              <li>
+                <strong>Write.</strong> Each character sits on a loose grid of 3 × 4 points, nudged a little
+                so no two are alike. The chaotic numbers choose how many strokes to make, where each starts
+                (usually on a point an earlier stroke touched, so the pieces join), which neighbouring point to
+                move to next, whether that move is straight or curved and how far it bends, and whether to add
+                a dot or a small tail.
+              </li>
+            </ol>
+            <p class="note">
+              Nothing here is drawn from a real alphabet, though now and then a simple shape may resemble a
+              letter by coincidence. The same seed always writes the same manuscript.
+            </p>
+          </section>
+
+          <details class="case-study" open><summary>About this project</summary><dl><dt>What</dt><dd>Asemic writing: characters from a script that never existed, drawn stroke by stroke from chaos, with a cobweb diagram of the numbers behind each one and SVG export of the whole manuscript.</dd><dt>Why</dt><dd>A study of how much meaning we read into marks, and of using a chaotic system as a creative source in its own right rather than as a stand-in for randomness.</dd><dt>How</dt><dd>The seed text is hashed into starting values for two logistic maps at r = 4. An arcsine transform flattens their output into uniform values, which choose the strokes on a jittered 3 × 4 grid: where each starts, where it goes, and whether it curves. The process is deterministic, so the same seed always writes the same manuscript.</dd><dt>Built with</dt><dd>JavaScript, Canvas 2D and SVG.</dd><dt>Where it sits</dt><dd class="case-sits"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="36.2" cy="60.3" r="7"/></svg><span>Leans art, on a triangle of science, art and technology. <a href="/#work">See the rest of the work</a>.</span></dd></dl></details>
+    <nav class="pager" aria-label="More experiments"><a href="../lorenz/" rel="prev">← The Lorenz Attractor</a><a class="pager-all" href="../">All projects</a><a href="../sacred-geometry/" rel="next">Flower, Star &amp; Cube →</a></nav>
           </div>
         </div>
-        <div id="sequence" class="sequence"></div>
-      </section>
 
-      <section class="settings">
-        <label>
-          Style
-          <select id="style">
-            <option value="mixed" selected>Mixed</option>
-            <option value="angular">Angular</option>
-            <option value="flowing">Flowing</option>
-          </select>
-        </label>
-        <label>
-          <span class="range-label">Complexity <output id="complexity-out">3</output></span>
-          <input type="range" id="complexity" min="1" max="5" step="1" value="3" />
-        </label>
-        <label class="wide">
-          Seed
-          <span class="seed-row">
-            <input type="text" id="seed" spellcheck="false" />
-            <button type="button" id="reseed">New</button>
-          </span>
-        </label>
-        <dl class="state">
-          <div><dt><var>x</var></dt><dd id="state-x">—</dd></div>
-          <div><dt><var>y</var></dt><dd id="state-y">—</dd></div>
-          <div><dt>Steps</dt><dd id="state-n">0</dd></div>
-        </dl>
-      </section>
-
-      <section id="how" class="how">
-        <h2>How it works</h2>
-        <div class="equation">
-          <p><var>x</var><sub><var>n</var>+1</sub> = 4 <var>x</var><sub><var>n</var></sub>(1 − <var>x</var><sub><var>n</var></sub>)</p>
-          <p><var>u</var> = <sup>2</sup>⁄<sub>π</sub> arcsin √<var>x</var></p>
-        </div>
-        <ol>
-          <li>
-            <strong>Seed.</strong> The seed text is hashed into two starting values, <var>x</var>₀ and
-            <var>y</var>₀, between 0 and 1. Change a single letter and both start somewhere else.
-          </li>
-          <li>
-            <strong>Stir.</strong> Each map is iterated several times for every number it gives out. At
-            <var>r</var> = 4 the logistic map doubles any error on average every step, so after a few dozen
-            steps the starting digits are completely forgotten.
-          </li>
-          <li>
-            <strong>Flatten.</strong> The map spends most of its time near 0 and 1. The arcsine change
-            of variables turns its values into a uniform <var>u</var>, and bits from deep inside both maps
-            are combined with XOR.
-          </li>
-          <li>
-            <strong>Write.</strong> Each character sits on a loose grid of 3 × 4 points, nudged a little
-            so no two are alike. The chaotic numbers choose how many strokes to make, where each starts
-            (usually on a point an earlier stroke touched, so the pieces join), which neighbouring point to
-            move to next, whether that move is straight or curved and how far it bends, and whether to add
-            a dot or a small tail.
-          </li>
-        </ol>
-        <p class="note">
-          Nothing here is drawn from a real alphabet, though now and then a simple shape may resemble a
-          letter by coincidence. The same seed always writes the same manuscript.
-        </p>
-      </section>
-
-      <details class="case-study" open><summary>About this project</summary><dl><dt>What</dt><dd>Asemic writing: characters from a script that never existed, drawn stroke by stroke from chaos, with a cobweb diagram of the numbers behind each one and SVG export of the whole manuscript.</dd><dt>Why</dt><dd>A study of how much meaning we read into marks, and of using a chaotic system as a creative source in its own right rather than as a stand-in for randomness.</dd><dt>How</dt><dd>The seed text is hashed into starting values for two logistic maps at r = 4. An arcsine transform flattens their output into uniform values, which choose the strokes on a jittered 3 × 4 grid: where each starts, where it goes, and whether it curves. The process is deterministic, so the same seed always writes the same manuscript.</dd><dt>Built with</dt><dd>JavaScript, Canvas 2D and SVG.</dd><dt>Where it sits</dt><dd class="case-sits"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="36.2" cy="60.3" r="7"/></svg><span>Leans art, on a triangle of science, art and technology. <a href="/#work">See the rest of the work</a>.</span></dd></dl></details>
-<nav class="pager" aria-label="More experiments"><a href="../lorenz/" rel="prev">← The Lorenz Attractor</a><a class="pager-all" href="../">All projects</a><a href="../sacred-geometry/" rel="next">Flower, Star &amp; Cube →</a></nav>
-
-      <footer>Ben Chiasson · Interactive laboratory · Experiment 03</footer>
+        <footer class="foot">
+          <span>© 2026 Ben Chiasson</span><a href="https://www.instagram.com/bnsh_av/">Instagram</a><a href="https://www.youtube.com/@bnsh_av">YouTube</a><a href="https://github.com/pasta-beanie">GitHub</a><a href="https://www.linkedin.com/in/benchssn/">LinkedIn</a>
+        </footer>
+      </div>
     </main>
 
     <script type="module" src="./main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>

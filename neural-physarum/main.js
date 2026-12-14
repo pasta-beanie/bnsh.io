@@ -1,4 +1,3 @@
-import '../src/style.css'
 import './style.css'
 
 // A browser sketch of Neural Physarum's rules. The real piece runs 500,000 agents in Taichi on the

@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090909" />
     <meta name="description" content="Neural Physarum by Ben Chiasson: half a million slime-mould agents on the GPU, steered by a synthetic neural signal or by spikes recorded from a human brain organoid, with a software feedback loop." />
     <title>Neural Physarum · Ben Chiasson</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -19,94 +24,120 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
+    <link rel="stylesheet" href="/src/mac-app.css" />
   </head>
-  <body>
+  <body class="doc">
     <a class="skip" href="#content">Skip to content</a>
 
-    <main>
-      <nav>
-        <a class="brand" href="/"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-        <div class="nav-links">
-          <a href="/#lead">Work</a>
-          <a href="/about/">About</a>
-          <a class="nav-cta" href="/#contact">Work together</a>
-        </div>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
       </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
 
-      <section id="content" class="np-swarm" aria-labelledby="np-title">
-        <div class="sw-stage">
-          <canvas id="swarm" role="img" aria-label="A live slime-mould network: thin blue-grey trails that thicken, branch and flare amber during bursts of activity."></canvas>
-        </div>
-        <div class="sw-bar">
-          <div class="sw-controls">
-            <button id="sw-play" class="lab-btn" type="button" aria-pressed="false">Pause</button>
-            <button id="sw-loop" class="lab-btn" type="button" aria-pressed="true">Feedback on</button>
-            <button id="sw-burst" class="lab-btn lab-primary" type="button">Add a burst</button>
-          </div>
-          <p class="sw-read"><span class="sw-k">Signal rate</span> <span id="sw-rate" class="sw-v">0.00</span> <span class="sw-meter" aria-hidden="true"><span id="sw-meter"></span></span> <span class="sw-k">Loop</span> <span id="sw-gain" class="sw-v">on</span></p>
-        </div>
-        <p class="sw-caption">A sketch of the same rules running in your browser: about 16,000 agents on a synthetic signal, with the same rate mappings and feedback loop. Tap the field to drop food. <span id="sw-still" hidden>Motion is off, so this is one frame; press Play to run it.</span> The piece itself runs 500,000 agents on a GPU.</p>
+    <main class="desk">
+      <div class="desk-inner">
+        <div class="win mac-ui doc-win">
+          <div class="bar"><span class="cbox"></span><b>Neural Physarum</b><span class="zbox"></span></div>
+          <div class="doc-body">
 
-        <header class="np-head">
-          <p class="byline">Lead work · 2026</p>
-          <h1 id="np-title">Neural Physarum</h1>
-          <p class="np-lede">A slime-mould swarm steered by neural activity. Each agent follows the trails others leave; a neural signal sets how hard they lay trail, how far they sense and how sharply they turn. The swarm then measures itself and feeds that back.</p>
-        </header>
-      </section>
-
-      <article class="np-body">
-        <section aria-labelledby="drives">
-          <h2 id="drives">What drives it</h2>
-          <p>The agents follow the classic Physarum model: sense ahead and to each side, turn toward the strongest trail, step, deposit. One number, the signal's rate, sets three of those rules for the whole field. A higher rate means more trail per step, a shorter sensing distance and sharper turns, so the network thickens and tightens.</p>
-          <p>The signal comes from one of two sources, and they are not the same thing:</p>
-          <div class="sources">
-            <div class="source">
-              <h3>Synthetic signal</h3>
-              <p>Generated in code: a slowly oscillating baseline with occasional bursts. It stands in for neural activity so the system can be built and tuned without data. <strong>The sketch above uses this.</strong></p>
+          <section id="content" class="np-swarm" aria-labelledby="np-title">
+            <div class="sw-stage">
+              <canvas id="swarm" role="img" aria-label="A live slime-mould network: thin blue-grey trails that thicken, branch and flare amber during bursts of activity."></canvas>
             </div>
-            <div class="source">
-              <h3>Recorded neural data</h3>
-              <p>Spike times from 131 units in a human brain organoid, recorded on a high-density multi-electrode array and published openly (DANDI 001603). The recording is replayed as a fixed time series. Each unit gets its own group of about 3,800 agents, anchored where that unit sat on the array, and its spikes make that group lay more trail and glow.</p>
+            <div class="sw-bar">
+              <div class="sw-controls">
+                <button id="sw-play" class="lab-btn" type="button" aria-pressed="false">Pause</button>
+                <button id="sw-loop" class="lab-btn" type="button" aria-pressed="true">Feedback on</button>
+                <button id="sw-burst" class="lab-btn lab-primary" type="button">Add a burst</button>
+              </div>
+              <p class="sw-read"><span class="sw-k">Signal rate</span> <span id="sw-rate" class="sw-v">0.00</span> <span class="sw-meter" aria-hidden="true"><span id="sw-meter"></span></span> <span class="sw-k">Loop</span> <span id="sw-gain" class="sw-v">on</span></p>
             </div>
+            <p class="sw-caption">A sketch of the same rules running in your browser: about 16,000 agents on a synthetic signal, with the same rate mappings and feedback loop. Tap the field to drop food. <span id="sw-still" hidden>Motion is off, so this is one frame; press Play to run it.</span> The piece itself runs 500,000 agents on a GPU.</p>
+
+            <header class="np-head">
+              <p class="byline">Lead work · 2026</p>
+              <h1 id="np-title">Neural Physarum</h1>
+              <p class="np-lede">A slime-mould swarm steered by neural activity. Each agent follows the trails others leave; a neural signal sets how hard they lay trail, how far they sense and how sharply they turn. The swarm then measures itself and feeds that back.</p>
+            </header>
+          </section>
+
+          <article class="np-body">
+            <section aria-labelledby="drives">
+              <h2 id="drives">What drives it</h2>
+              <p>The agents follow the classic Physarum model: sense ahead and to each side, turn toward the strongest trail, step, deposit. One number, the signal's rate, sets three of those rules for the whole field. A higher rate means more trail per step, a shorter sensing distance and sharper turns, so the network thickens and tightens.</p>
+              <p>The signal comes from one of two sources, and they are not the same thing:</p>
+              <div class="sources">
+                <div class="source">
+                  <h3>Synthetic signal</h3>
+                  <p>Generated in code: a slowly oscillating baseline with occasional bursts. It stands in for neural activity so the system can be built and tuned without data. <strong>The sketch above uses this.</strong></p>
+                </div>
+                <div class="source">
+                  <h3>Recorded neural data</h3>
+                  <p>Spike times from 131 units in a human brain organoid, recorded on a high-density multi-electrode array and published openly (DANDI 001603). The recording is replayed as a fixed time series. Each unit gets its own group of about 3,800 agents, anchored where that unit sat on the array, and its spikes make that group lay more trail and glow.</p>
+                </div>
+              </div>
+              <p class="np-aside">The organoid is not thinking, choosing or composing anything here. Its recorded electrical activity is used as a time series that sets simulation parameters.</p>
+            </section>
+
+            <section aria-labelledby="loop">
+              <h2 id="loop">How it feeds back</h2>
+              <p>Every step the simulation measures its own trail density and compares a fast average with its 20-second average. Denser than usual, and the signal's influence is turned down; sparser, and it is turned up. Because the trail takes seconds to build and fade, the loop does not settle flat: the swarm breathes.</p>
+              <p>The loop is software only. Nothing is sent back to tissue and the recording is never changed: only how strongly the replayed spikes reach the agents.</p>
+              <p>In a logged 150-second run that plays the same recording segment twice, first with the loop off and then on, the closed half swung less between flooded and sparse (the spread of trail density fell by 28%) and covered more of the frame, while the bursts kept their timing. <span class="np-tag">Measured, one run, seed 7</span></p>
+              <p>Try it above: switch Feedback off, add a few bursts, and compare. The sketch runs the same controller on a much smaller field, so it shows the idea rather than the measured result.</p>
+            </section>
+
+            <section aria-labelledby="built">
+              <h2 id="built">What I built</h2>
+              <ul class="built">
+                <li><strong>The simulation.</strong> Half a million agents in Taichi kernels on the GPU (CUDA on an RTX 4070, Metal on Apple Silicon): sensing, movement, deposit, diffusion and evaporation. Runs with the same seed are bit-identical.</li>
+                <li><strong>Two drivers.</strong> The synthetic one, and a spike-replay driver that reads the organoid recording and computes population rate, bursts and synchrony from it.</li>
+                <li><strong>The feedback controller.</strong> The homeostatic loop described above, kept separate from the simulation so it can be tested on its own.</li>
+                <li><strong>Sound.</strong> An OSC bridge that streams rate, bursts, per-unit spikes and swarm statistics to TouchDesigner, and an offline sonifier that gives each unit one voice, pitched and panned by where it sat on the array.</li>
+                <li><strong>Render tooling.</strong> Headless runs with a fixed time step and a watchdog on GPU temperature, memory and RAM, for long unattended renders.</li>
+              </ul>
+            </section>
+
+            <section id="methods" aria-labelledby="methods-title">
+              <h2 id="methods-title">Methods, data and code</h2>
+              <ul class="np-links">
+                <li><a href="https://github.com/pasta-beanie/neural_physarum/blob/main/MAPPINGS.md">From spikes to image and sound</a><span>Every mapping, with what is measured and what is a design choice.</span></li>
+                <li><a href="https://github.com/pasta-beanie/neural_physarum/blob/main/closed_loop.py">The feedback loop</a><span>The controller, with its reasoning in the docstring.</span></li>
+                <li><a href="https://github.com/pasta-beanie/neural_physarum">Source code ↗</a><span>Python and Taichi; README with run instructions.</span></li>
+              </ul>
+              <p class="np-credit"><strong>Data.</strong> DANDI 001603, CC-BY-4.0: van der Molen, T. et al. (2026), <em>Preconfigured neuronal firing sequences in human brain organoids</em>, DANDI Archive; described in van der Molen et al. (2025), <em>Nature Neuroscience</em>, doi:10.1038/s41593-025-02111-0. Original recording by Tal Sharf, UC Santa Barbara: Sharf, T. et al. (2022), <em>Nature Communications</em>, doi:10.1038/s41467-022-32115-4. Spike times and unit positions were read unmodified; everything else is derived.</p>
+            </section>
+
+            <p class="np-next"><a href="/#lead">← Back to the work</a> · <a href="/sonic-bin/">Next: sonic-bin radio</a> · <a href="/#contact">Work together</a></p>
+          </article>
           </div>
-          <p class="np-aside">The organoid is not thinking, choosing or composing anything here. Its recorded electrical activity is used as a time series that sets simulation parameters.</p>
-        </section>
+        </div>
 
-        <section aria-labelledby="loop">
-          <h2 id="loop">How it feeds back</h2>
-          <p>Every step the simulation measures its own trail density and compares a fast average with its 20-second average. Denser than usual, and the signal's influence is turned down; sparser, and it is turned up. Because the trail takes seconds to build and fade, the loop does not settle flat: the swarm breathes.</p>
-          <p>The loop is software only. Nothing is sent back to tissue and the recording is never changed: only how strongly the replayed spikes reach the agents.</p>
-          <p>In a logged 150-second run that plays the same recording segment twice, first with the loop off and then on, the closed half swung less between flooded and sparse (the spread of trail density fell by 28%) and covered more of the frame, while the bursts kept their timing. <span class="np-tag">Measured, one run, seed 7</span></p>
-          <p>Try it above: switch Feedback off, add a few bursts, and compare. The sketch runs the same controller on a much smaller field, so it shows the idea rather than the measured result.</p>
-        </section>
-
-        <section aria-labelledby="built">
-          <h2 id="built">What I built</h2>
-          <ul class="built">
-            <li><strong>The simulation.</strong> Half a million agents in Taichi kernels on the GPU (CUDA on an RTX 4070, Metal on Apple Silicon): sensing, movement, deposit, diffusion and evaporation. Runs with the same seed are bit-identical.</li>
-            <li><strong>Two drivers.</strong> The synthetic one, and a spike-replay driver that reads the organoid recording and computes population rate, bursts and synchrony from it.</li>
-            <li><strong>The feedback controller.</strong> The homeostatic loop described above, kept separate from the simulation so it can be tested on its own.</li>
-            <li><strong>Sound.</strong> An OSC bridge that streams rate, bursts, per-unit spikes and swarm statistics to TouchDesigner, and an offline sonifier that gives each unit one voice, pitched and panned by where it sat on the array.</li>
-            <li><strong>Render tooling.</strong> Headless runs with a fixed time step and a watchdog on GPU temperature, memory and RAM, for long unattended renders.</li>
-          </ul>
-        </section>
-
-        <section id="methods" aria-labelledby="methods-title">
-          <h2 id="methods-title">Methods, data and code</h2>
-          <ul class="np-links">
-            <li><a href="https://github.com/pasta-beanie/neural_physarum/blob/main/MAPPINGS.md">From spikes to image and sound</a><span>Every mapping, with what is measured and what is a design choice.</span></li>
-            <li><a href="https://github.com/pasta-beanie/neural_physarum/blob/main/closed_loop.py">The feedback loop</a><span>The controller, with its reasoning in the docstring.</span></li>
-            <li><a href="https://github.com/pasta-beanie/neural_physarum">Source code ↗</a><span>Python and Taichi; README with run instructions.</span></li>
-          </ul>
-          <p class="np-credit"><strong>Data.</strong> DANDI 001603, CC-BY-4.0: van der Molen, T. et al. (2026), <em>Preconfigured neuronal firing sequences in human brain organoids</em>, DANDI Archive; described in van der Molen et al. (2025), <em>Nature Neuroscience</em>, doi:10.1038/s41593-025-02111-0. Original recording by Tal Sharf, UC Santa Barbara: Sharf, T. et al. (2022), <em>Nature Communications</em>, doi:10.1038/s41467-022-32115-4. Spike times and unit positions were read unmodified; everything else is derived.</p>
-        </section>
-
-        <p class="np-next"><a href="/#lead">← Back to the work</a> · <a href="/sonic-bin/">Next: sonic-bin radio</a> · <a href="/#contact">Work together</a></p>
-      </article>
-
-      <footer>© Ben Chiasson · <a href="/about/">About</a> · <a href="/#contact">Work together</a></footer>
+        <footer class="foot">
+          <span>© 2026 Ben Chiasson</span><a href="https://www.instagram.com/bnsh_av/">Instagram</a><a href="https://www.youtube.com/@bnsh_av">YouTube</a><a href="https://github.com/pasta-beanie">GitHub</a><a href="https://www.linkedin.com/in/benchssn/">LinkedIn</a>
+        </footer>
+      </div>
     </main>
 
     <script type="module" src="./main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>

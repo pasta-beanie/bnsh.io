@@ -32,8 +32,8 @@
 .source h3 { font-size: 1rem; font-weight: 500; margin: 0 0 8px; color: var(--ink); }
 .np-body .source p { font-size: .9rem; line-height: 1.6; margin: 0; }
 @media (max-width: 640px) { .sources { grid-template-columns: 1fr; } }
-.np-body p.np-aside { font-size: .9rem; color: var(--ink-4); border-left: 2px solid var(--accent); padding-left: 14px; }
-.np-tag { display: inline-block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid #5a4020; border-radius: 4px; padding: 1px 6px; vertical-align: 2px; white-space: nowrap; }
+.np-body p.np-aside { font-size: .9rem; color: var(--ink-4); border-left: 2px solid var(--ink); padding-left: 14px; }
+.np-tag { display: inline-block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; vertical-align: 2px; white-space: nowrap; }
 
 .built { list-style: none; margin: 0; padding: 0; }
 .built li { color: var(--ink-3); font-size: .95rem; line-height: 1.65; padding: 10px 0; border-bottom: 1px solid var(--line); }

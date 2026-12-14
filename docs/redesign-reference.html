@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bnsh.io home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.light{--ink:#000;--paper:#fff;background:#fff}
+.dark{--ink:#e6e6e6;--paper:#121212;background:#121212}
+.tog{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:14px 'IBM Plex Mono',monospace;cursor:pointer}
+.tog:hover{background:var(--ink);color:var(--paper)}
+.sw{width:26px;height:12px;border:1px solid currentColor;border-radius:7px;position:relative}.sw i{position:absolute;top:1px;width:10px;height:10px;border-radius:50%;background:currentColor}
+a{color:var(--ink)}a:hover{background:var(--ink);color:var(--paper)}
+.win{background:var(--paper);border:1px solid var(--ink);box-shadow:2px 2px 0 var(--ink);min-width:0;box-sizing:border-box}
+.bar{position:relative;height:22px;padding:4px 26px;box-sizing:border-box;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(var(--ink) 0 1px,var(--paper) 1px 2px) content-box;display:flex;align-items:center;justify-content:center}
+.bar b{background:var(--paper);padding:0 10px;font:500 14px/14px 'IBM Plex Mono',monospace}
+.cbox{position:absolute;left:8px;top:5px;width:11px;height:11px;border:1px solid var(--ink);background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.zbox{position:absolute;right:8px;top:5px;width:11px;height:11px;border:1px solid var(--ink);background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.info{display:flex;justify-content:space-between;gap:12px;padding:4px 10px;border-bottom:1px solid var(--ink);font:12px 'IBM Plex Mono',monospace}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:0 18px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:16px 'IBM Plex Mono',monospace;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.def{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--ink)}
+.desk{background:var(--paper) radial-gradient(var(--ink) 0.75px,transparent 0.9px) 0 0/4px 4px}
+.icon{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;text-decoration:none;font:12px 'IBM Plex Mono',monospace;text-align:center}
+.icon span{background:var(--paper);padding:1px 4px}
+.icon:hover{background:transparent;color:var(--ink)}.icon:hover span{background:var(--ink);color:var(--paper)}
+</style>
+</helmet>
+<div class="{{mode}}" style="font-family: 'IBM Plex Mono', monospace; color: var(--ink); min-height: 100vh; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 4px; padding: 0 12px; min-height: 30px; background: var(--paper); border-bottom: 1px solid var(--ink); font: 15px 'IBM Plex Mono', monospace">
+<a href="#top" aria-label="bnsh.io home" style="display: flex; align-items: center; padding: 4px 10px">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"></circle><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"></path></svg>
+</a>
+<a href="#top" style="padding: 4px 10px; font-weight: 700; text-decoration: none">bnsh.io</a>
+<a href="#work" style="padding: 4px 10px; text-decoration: none">Work</a>
+<a href="#radio" style="padding: 4px 10px; text-decoration: none">Radio</a>
+<a href="#research" style="padding: 4px 10px; text-decoration: none">Research</a>
+<a href="#about" style="padding: 4px 10px; text-decoration: none">About</a>
+<a href="#contact" style="padding: 4px 10px; text-decoration: none">Special</a>
+<span style="margin-left: auto; display: flex; gap: 18px; align-items: center; padding: 0 0 0 6px; font-size: 14px"><span><span style="color: {{accent}}">●</span> on air</span><span>11:35 PM</span><button type="button" class="tog" aria-pressed="{{dark}}" onClick="{{toggle}}"><span class="sw" aria-hidden="true"><i style="left: {{knob}}"></i></span>{{modeLabel}}</button></span>
+</header>
+
+<div class="desk" style="flex: 1; padding: 40px 32px 32px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+
+<div id="top" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<section class="win" style="flex: 999 1 640px">
+<div class="bar"><span class="cbox"></span><b>Welcome to bnsh.io</b><span class="zbox"></span></div>
+<div style="padding: 48px 48px 44px">
+<p style="margin: 0 0 22px; font-size: 13px; letter-spacing: 0.04em">Ben Chiasson · neuroscientist + creative coder · London</p>
+<h1 style="margin: 0 0 24px; font: 500 54px/1.08 'IBM Plex Mono', monospace; letter-spacing: -0.01em; max-width: 15ch">Systems you can see, hear and play with.</h1>
+<p style="margin: 0 0 32px; font-size: 15px; line-height: 1.6; max-width: 56ch">Living sound, swarms and spiking networks, built where neuroscience meets audiovisual art. Science measures. Art feels. Technology makes.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="#work" class="btn def">See the work</a>
+<a href="#radio" class="btn">Tune in</a>
+</div>
+</div>
+</section>
+
+<nav aria-label="Desktop" style="flex: 1 1 120px; display: flex; flex-wrap: wrap; flex-direction: column; gap: 28px; align-items: center; align-content: center; padding-top: 8px">
+<sc-for list="{{desk}}" as="d" hint-placeholder-count="4">
+<a href="{{d.href}}" class="icon">
+<sc-if value="{{d.folder}}" hint-placeholder-val="{{ true }}">
+<svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 5h15l3 4h24v26H1z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"></path><path d="M1 12h42" stroke="var(--ink)" stroke-width="2"></path></svg>
+</sc-if>
+<sc-if value="{{d.trash}}" hint-placeholder-val="{{ false }}">
+<svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 9h26l-3 30H8z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"></path><path d="M2 6h32M13 2h10v4M13 14v20M18 14v20M23 14v20" fill="none" stroke="var(--ink)" stroke-width="2"></path></svg>
+</sc-if>
+<span>{{d.label}}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+
+<section class="win">
+<div class="bar"><span class="cbox"></span><b>Synthetic Brain — fig. 0</b><span class="zbox"></span></div>
+<div class="info"><span>48 neurons shown</span><span>~7,900 in network</span><span>live · move to perturb</span></div>
+<div style="padding: 20px 20px 14px">
+<svg viewBox="0 0 1200 192" preserveAspectRatio="none" style="display: block; width: 100%; height: 192px" role="img" aria-label="Spike raster: 48 simulated neurons firing over time, with bursts of synchronised activity" shape-rendering="crispEdges">
+<sc-for list="{{spikes}}" as="s" hint-placeholder-count="200">
+<rect x="{{s.x}}" y="{{s.y}}" width="2" height="3" fill="{{s.fill}}"></rect>
+</sc-for>
+</svg>
+<p style="display: flex; justify-content: space-between; margin: 10px 0 0; font-size: 11px"><span>neuron ↓</span><span>t → 4.0 s</span></p>
+</div>
+</section>
+
+<div id="work" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px">
+<article class="win">
+<div class="bar"><span class="cbox"></span><b>sonic-bin</b><span class="zbox"></span></div>
+<div class="info"><span>01 · sound ecosystem</span><span><span style="color: {{accent}}">●</span> on air</span></div>
+<div style="padding: 20px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--ink); background: var(--paper) repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 6px); display: flex; align-items: center; justify-content: center; font-size: 12px"><span style="background: var(--paper); padding: 2px 6px">sonic-bin habitat still</span></div>
+<p style="margin: 18px 0 18px; font-size: 14px; line-height: 1.6">A self-evolving population of sound organisms bred around the clock on a Raspberry Pi. Listeners vote on the radio and a taste model steers what survives.</p>
+<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px"><a href="#radio">Listen + vote</a><a href="#work">How it works</a><a href="#work">Code ↗</a></p>
+</div>
+</article>
+<article class="win">
+<div class="bar"><span class="cbox"></span><b>Neural Physarum</b><span class="zbox"></span></div>
+<div class="info"><span>02 · GPU swarm</span><span>organoid-driven</span></div>
+<div style="padding: 20px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--ink); background: var(--paper) repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 6px); display: flex; align-items: center; justify-content: center; font-size: 12px"><span style="background: var(--paper); padding: 2px 6px">Neural Physarum still</span></div>
+<p style="margin: 18px 0 18px; font-size: 14px; line-height: 1.6">Half a million slime-mould agents on a GPU, steered by a synthetic signal or by spikes recorded from a brain organoid.</p>
+<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px"><a href="#work">Enter the swarm</a><a href="#work">Methods + data</a><a href="#work">Code ↗</a></p>
+</div>
+</article>
+</div>
+
+<section class="win">
+<div class="bar"><span class="cbox"></span><b>Work</b><span class="zbox"></span></div>
+<div class="info"><span>5 items</span><span>2026</span></div>
+<div style="display: flex">
+<div style="flex: 1; min-width: 0; overflow-x: auto">
+<div style="display: flex; gap: 24px; padding: 6px 16px; border-bottom: 1px solid var(--ink); font-size: 12px; min-width: 640px">
+<span style="width: 32px"></span><span style="flex: 1 1 200px">Name</span><span style="flex: 2 1 320px">Kind</span><span style="width: 100px; text-align: right">Status</span>
+</div>
+<sc-for list="{{index}}" as="row" hint-placeholder-count="5">
+<a href="#work" style="display: flex; gap: 24px; align-items: baseline; padding: 12px 16px; text-decoration: none; font-size: 13px; min-width: 640px">
+<span style="width: 32px">{{row.n}}</span>
+<span style="flex: 1 1 200px; font: 500 17px 'IBM Plex Mono', monospace">{{row.title}}</span>
+<span style="flex: 2 1 320px; line-height: 1.5">{{row.desc}}</span>
+<span style="width: 100px; text-align: right; font-size: 12px">{{row.status}}</span>
+</a>
+</sc-for>
+</div>
+<div aria-hidden="true" style="width: 15px; border-left: 1px solid var(--ink); display: flex; flex-direction: column; background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0/2px 2px">
+<span style="height: 15px; background: var(--paper); border-bottom: 1px solid var(--ink)"></span><span style="flex: 1"></span><span style="height: 15px; background: var(--paper); border-top: 1px solid var(--ink)"></span>
+</div>
+</div>
+</section>
+
+<section id="radio" class="win" style="max-width: 720px; width: 100%; align-self: center; border-width: 2px; padding: 3px; box-shadow: 3px 3px 0 var(--ink)">
+<div style="border: 1px solid var(--ink); padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="var(--ink)" stroke-width="2"><rect x="3" y="12" width="34" height="24"></rect><circle cx="14" cy="24" r="6"></circle><path d="M25 19h8M25 24h8M25 29h8M10 12L30 3"></path></svg>
+<div style="flex: 1 1 340px">
+<p style="margin: 0 0 8px; font: 500 20px 'IBM Plex Mono', monospace">sonic-bin radio · live from the Pi</p>
+<p style="margin: 0 0 4px; font-size: 14px">Now playing: four [FOUR ID], bred [AGE] ago.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5">A new four is rendered every 40 minutes. Your vote changes what breeds next.</p>
+</div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto">
+<button type="button" class="btn" aria-label="Vote down" style="min-width: 56px">−</button>
+<button type="button" class="btn" aria-label="Vote up" style="min-width: 56px">+</button>
+<button type="button" class="btn def">Play</button>
+</div>
+</div>
+</section>
+
+<div id="research" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<section id="about" class="win" style="flex: 1 1 340px">
+<div class="bar"><span class="cbox"></span><b>Ben Chiasson Info</b></div>
+<dl style="margin: 0; padding: 20px 24px; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 13px; line-height: 1.5">
+<dt style="font-weight: 500">Kind:</dt><dd style="margin: 0">neuroscientist + creative coder</dd>
+<dt style="font-weight: 500">Where:</dt><dd style="margin: 0">London</dd>
+<dt style="font-weight: 500">Degree:</dt><dd style="margin: 0">MSc Clinical, Social and Cognitive Neuroscience (Distinction)</dd>
+<dt style="font-weight: 500">Research:</dt><dd style="margin: 0">EEG collection and clinical research at Imperial's Centre for Psychedelic Research</dd>
+<dt style="font-weight: 500">Open to:</dt><dd style="margin: 0">research engineering roles in labs</dd>
+</dl>
+</section>
+<section class="win" style="flex: 2 1 520px">
+<div class="bar"><span class="cbox"></span><b>Research + tools</b><span class="zbox"></span></div>
+<div class="info"><span>4 items</span><span>free + open</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding: 24px">
+<sc-for list="{{tools}}" as="t" hint-placeholder-count="4">
+<a href="#research" style="display: flex; gap: 12px; text-decoration: none; padding: 6px">
+<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" shape-rendering="crispEdges" style="flex: none"><path d="M1 1h19l9 9v27H1z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"></path><path d="M20 1v9h9M6 18h17M6 23h17M6 28h12" fill="none" stroke="var(--ink)" stroke-width="2"></path></svg>
+<span><span style="display: block; font: 500 16px 'IBM Plex Mono', monospace">{{t.title}}</span><span style="display: block; margin-top: 4px; font-size: 12px; line-height: 1.5">{{t.desc}}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+
+<section class="win" style="max-width: 760px">
+<div class="bar"><span class="cbox"></span><b>Smaller studies</b><span class="zbox"></span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 18px 20px; font-size: 13px">
+<a href="#work">Celestial Clock</a><a href="#work">The Lorenz Attractor</a><a href="#work">Chaotic Characters</a><a href="#work">Flower, Star &amp; Cube</a>
+</div>
+</section>
+
+<section id="contact" class="win" style="max-width: 760px; width: 100%; align-self: center; border-width: 2px; padding: 3px; box-shadow: 3px 3px 0 var(--ink)">
+<form style="border: 1px solid var(--ink); padding: 32px; margin: 0">
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" shape-rendering="crispEdges" style="flex: none"><path d="M20 3L37 36H3z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"></path><path d="M20 14v12M20 30v3" stroke="var(--ink)" stroke-width="3"></path></svg>
+<div style="flex: 1">
+<h2 style="margin: 0 0 20px; font: 500 30px/1.15 'IBM Plex Mono', monospace">Have a room, a stage or a sound that needs a system?</h2>
+<fieldset style="border: 0; margin: 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+<legend style="padding: 0; margin-bottom: 12px; font-size: 13px">What are you after?</legend>
+<label style="display: flex; gap: 12px; align-items: baseline"><input type="radio" name="kind" checked style="accent-color: var(--ink)"><span><b style="font-weight: 500">Live audiovisual sets</b> · generative visuals that listen to the room</span></label>
+<label style="display: flex; gap: 12px; align-items: baseline"><input type="radio" name="kind" style="accent-color: var(--ink)"><span><b style="font-weight: 500">Interactive installations</b> · spaces that respond to presence</span></label>
+<label style="display: flex; gap: 12px; align-items: baseline"><input type="radio" name="kind" style="accent-color: var(--ink)"><span><b style="font-weight: 500">Creative commissions</b> · visualisers and release visuals, licensed properly</span></label>
+</fieldset>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: flex-end; align-items: center">
+<a href="#top" class="btn">Cancel</a>
+<a href="mailto:[YOUR EMAIL]" class="btn def" style="background: {{accent}}; color: #000">Get in touch</a>
+</div>
+</form>
+</section>
+
+<footer style="align-self: flex-start; background: var(--paper); border: 1px solid var(--ink); padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12px">
+<span>© 2026 Ben Chiasson</span><a href="#top">Instagram</a><a href="#top">YouTube</a><a href="#top">GitHub</a><a href="#top">LinkedIn</a><a href="#top">Patreon</a>
+</footer>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#d9622b","options":["#d9622b","#000000","#2f6fde"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"range","default":0.5,"min":0.1,"max":1,"step":0.05,"section":"Raster"},"$preview":{"width":1440,"height":3300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#d9622b';
+    const dark = (this.state && this.state.dark != null) ? this.state.dark : (this.props.dark ?? false);
+    const ink = dark ? '#e6e6e6' : '#000';
+    const toggle = () => this.setState({ dark: !dark });
+    const density = this.props.density ?? 0.5;
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const bursts = [140, 330, 345, 610, 820, 835, 1040];
+    const spikes = [];
+    for (let n = 0; n < 48; n++) {
+      const y = 2 + n * 4;
+      const rate = 0.004 + rnd() * 0.012 * density;
+      for (let x = 0; x < 1200; x += 3) {
+        let p = rate;
+        for (const b of bursts) { const d = Math.abs(x - b); if (d < 14) p += 0.5 * density * (1 - d / 14); }
+        if (rnd() < p) spikes.push({ x, y, fill: (bursts.some(b => Math.abs(x - b) < 6) ? accent : ink) });
+      }
+    }
+    const desk = [
+      { label: 'Work', href: '#work', folder: true, trash: false },
+      { label: 'Radio', href: '#radio', folder: true, trash: false },
+      { label: 'Research', href: '#research', folder: true, trash: false },
+      { label: 'Flops', href: '#work', folder: false, trash: true }
+    ];
+    const index = [
+      { n: '01', title: 'sonic-bin', desc: 'Self-evolving sound organisms on a Raspberry Pi.', status: 'on air' },
+      { n: '02', title: 'Neural Physarum', desc: 'GPU slime mould steered by organoid spikes.', status: 'live' },
+      { n: '03', title: 'Synthetic Brain', desc: 'About 7,900 spiking neurons with plasticity and homeostasis. Light from coactive synapses, sound from the same spikes. Never reset.', status: 'in progress' },
+      { n: '04', title: 'Dispersion', desc: 'A white light and a 46-facet strontium titanate crystal. Colour comes only from refraction.', status: 'in progress' },
+      { n: '05', title: '@bnsh_av', desc: 'Generative audiovisual pieces in TouchDesigner and GLSL, on Instagram and YouTube.', status: 'ongoing' }
+    ];
+    const tools = [
+      { title: 'Propofol sedation EEG', desc: 'Reproducible pipeline on open data.' },
+      { title: 'Cochlea', desc: 'Audio analysis component for TouchDesigner.' },
+      { title: 'BIOS', desc: 'Synthetic body-signal simulator with sonification.' },
+      { title: 'All public code ↗', desc: 'GitHub.' }
+    ];
+    return { accent, spikes, desk, index, tools, dark, toggle, mode: dark ? 'dark' : 'light', modeLabel: dark ? 'Dark' : 'Light', knob: dark ? '14px' : '1px' };
+  }
+}
+</script>
+</body>
+</html>

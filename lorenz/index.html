@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else the system setting.
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
     <meta name="description" content="An interactive Lorenz attractor: change the initial conditions and watch nearby trajectories diverge." />
     <title>The Lorenz Attractor · bnsh.io</title>
     <link rel="stylesheet" href="/src/pager.css" />
@@ -22,19 +27,39 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
+    <link rel="stylesheet" href="/src/mac-app.css" />
   </head>
-  <body>
+  <body class="app">
+    <a class="skip" href="#panel">Skip to the controls</a>
     <canvas id="scene" aria-label="Animated Lorenz attractor trajectories"></canvas>
 
-    <nav>
-      <a class="brand" href="../"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-      <div class="nav-actions">
-        <a class="nav-contact" href="/#contact">Work together</a>
-        <button id="toggle-panel" type="button" aria-expanded="true" aria-controls="panel">Hide controls</button>
-      </div>
-    </nav>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
+      </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
+    <button id="toggle-panel" class="btn app-toggle" type="button" aria-expanded="true" aria-controls="panel">Hide controls</button>
 
-    <main id="panel">
+    <main id="panel" class="app-win mac-ui" aria-labelledby="lz-title">
+      <div class="bar"><span class="cbox"></span><b id="lz-title">The Lorenz Attractor</b><span class="zbox"></span></div>
+      <div class="app-body">
       <header>
         <p class="eyebrow">02 / COMPLEX SYSTEMS</p>
         <h1>The Lorenz <em>Attractor</em></h1>
@@ -126,8 +151,10 @@
       </section>
       <details class="case-study"><summary>About this project</summary><dl><dt>What</dt><dd>An interactive Lorenz attractor. Launch up to 16 trajectories a hair apart, change σ, ρ and β, and watch them fall onto the same butterfly and then tear away from each other.</dd><dt>Why</dt><dd>Sensitive dependence on initial conditions is easy to state and hard to feel. Making it something you can poke turns the idea into an experience.</dd><dt>How</dt><dd>Each trajectory is integrated with a fourth-order Runge–Kutta solver and drawn through a small hand-rolled 3D projection you can rotate and zoom. A live plot tracks the distance between trajectories on a log scale, where a straight climb means exponential divergence.</dd><dt>Built with</dt><dd>JavaScript and Canvas 2D, with no libraries.</dd><dt>Where it sits</dt><dd class="case-sits"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="44.0" cy="44.0" r="7"/></svg><span>Leans science and art, on a triangle of science, art and technology. <a href="/#work">See the rest of the work</a>.</span></dd></dl></details>
 <nav class="pager" aria-label="More experiments"><a href="../clock/" rel="prev">← Celestial Clock</a><a class="pager-all" href="../">All projects</a><a href="../chaotic-characters/" rel="next">Chaotic Characters →</a></nav>
+      </div>
     </main>
 
     <script type="module" src="./main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>

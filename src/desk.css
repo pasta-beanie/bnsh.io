@@ -1,0 +1,111 @@
+/* bnsh.io homepage: the parts only the homepage uses. Site chrome is in mac.css. */
+
+/* Welcome + desktop icons */
+.row-top { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.welcome { flex: 999 1 640px; }
+.welcome-body { padding: 48px 48px 44px; }
+.kicker { margin: 0 0 22px; font-size: 13px; letter-spacing: .04em; }
+h1 { margin: 0 0 24px; font: 500 clamp(32px, 6vw, 54px)/1.08 'IBM Plex Mono', monospace; letter-spacing: -.01em; max-width: 15ch; }
+.lede { margin: 0 0 32px; font-size: 15px; line-height: 1.6; max-width: 56ch; }
+.btns { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.icons { flex: 1 1 120px; display: flex; flex-wrap: wrap; flex-direction: column; gap: 28px; align-items: center; align-content: center; padding-top: 8px; }
+.icon { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; min-height: 44px; text-decoration: none; font-size: 12px; text-align: center; }
+.icon span { background: var(--paper); padding: 1px 4px; }
+.icon:hover { background: transparent; color: var(--ink); }
+.icon:hover span { background: var(--ink); color: var(--paper); }
+
+/* Raster */
+.raster-wrap { padding: 20px 20px 14px; }
+#raster { display: block; width: 100%; height: 192px; }
+.axes { display: flex; justify-content: space-between; margin: 10px 0 0; font-size: 12px; }
+
+/* Lead work */
+.lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px; }
+.card { padding: 20px; }
+.card p { margin: 18px 0; font-size: 14px; line-height: 1.6; }
+.still { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--ink); }
+.card .links { margin: 0; }
+
+/* Finder list view */
+.finder { display: flex; }
+.finder-scroll { flex: 1; min-width: 0; overflow-x: auto; }
+.frow { display: flex; gap: 24px; align-items: baseline; padding: 12px 16px; min-width: 640px; text-decoration: none; font-size: 13px; }
+.fhead { padding: 6px 16px; border-bottom: 1px solid var(--ink); font-size: 12px; }
+.fn { width: 32px; flex: none; }
+.ft { flex: 1 1 200px; font: 500 17px 'IBM Plex Mono', monospace; }
+.fhead .ft { font: inherit; }
+.fd { flex: 2 1 320px; line-height: 1.5; }
+.fs { width: 100px; flex: none; text-align: right; font-size: 12px; }
+.scrollbar { width: 15px; flex: none; border-left: 1px solid var(--ink); display: flex; flex-direction: column; background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 2px 2px; }
+.scrollbar span { height: 15px; background: var(--paper); border-bottom: 1px solid var(--ink); }
+.scrollbar .track { flex: 1; background: none; border: 0; }
+.scrollbar span:last-child { border-bottom: 0; border-top: 1px solid var(--ink); }
+
+/* Radio dialog */
+#radio { max-width: 720px; }
+.radio { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.radio-text { flex: 1 1 340px; }
+.radio-text h2 { margin: 0 0 8px; font: 500 20px 'IBM Plex Mono', monospace; }
+.radio-text p { margin: 0 0 4px; font-size: 14px; }
+.radio-text .small { margin: 0; font-size: 13px; line-height: 1.5; }
+.radio-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; }
+
+/* Info + research */
+.row-research { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.about { flex: 1 1 340px; }
+.about dl { margin: 0; padding: 20px 24px; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 13px; line-height: 1.5; }
+.about dt { font-weight: 500; }
+.about dd { margin: 0; }
+.tools-win { flex: 2 1 520px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding: 24px; }
+.doc { display: flex; gap: 12px; padding: 6px; text-decoration: none; }
+.doc svg { flex: none; }
+.doc b { display: block; font: 500 16px 'IBM Plex Mono', monospace; }
+.doc small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
+
+.studies { max-width: 760px; }
+.studies .links { padding: 18px 20px; gap: 10px 28px; }
+
+/* Contact alert */
+.alert .dialog-in { padding: 32px; }
+.alert-row { display: flex; gap: 20px; align-items: flex-start; }
+.alert-row svg { flex: none; }
+.alert h2 { margin: 0 0 20px; font: 500 30px/1.15 'IBM Plex Mono', monospace; }
+.alert fieldset { border: 0; margin: 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.alert legend { padding: 0; margin-bottom: 12px; font-size: 13px; }
+.alert label { display: flex; gap: 12px; align-items: baseline; cursor: pointer; }
+.alert label b { font-weight: 500; }
+.alert input { accent-color: var(--ink); }
+.alert-btns { display: flex; flex-wrap: wrap; gap: 20px; justify-content: flex-end; align-items: center; }
+
+
+@media (pointer: coarse) { .alert label { min-height: 44px; } }
+
+/* Phone */
+@media (max-width: 640px) {
+  .row-top, .row-research, .lead { gap: 28px; }
+  .welcome-body { padding: 28px 20px 26px; }
+  .icons { flex-direction: row; flex-basis: 100%; justify-content: space-around; gap: 8px; padding-top: 0; }
+  .icon { width: 72px; }
+  .alert .dialog-in { padding: 20px; }
+  .alert-row { flex-direction: column; gap: 14px; }
+  .alert h2 { font-size: 22px; }
+  .radio-btns { margin-left: 0; }
+}
+
+/* Pixel life: the critter walks along the bottom of the screen, over the windows like an old desk pet.
+   It ignores the pointer for clicks, so it never blocks a link. */
+.critter { position: fixed; left: 0; bottom: 4px; z-index: 6; pointer-events: none; color: var(--ink); line-height: 0; transform-origin: 18px 50%; }
+.critter span { display: block; }
+.critter span[hidden] { display: none; }
+.critter .zz { position: absolute; left: 30px; top: -14px; font: 700 12px/1 'IBM Plex Mono', monospace; opacity: 0; }
+.critter.asleep .zz { opacity: 1; animation: zz 1.5s steps(3) infinite; }
+.critter.still .zz { animation: none; }
+@keyframes zz { from { transform: translate(0, 0); } to { transform: translate(6px, -9px); } }
+
+/* Desktop icons hop on hover, in two pixel steps; the radio icon bobs while a four plays */
+@media (prefers-reduced-motion: no-preference) {
+  .icon:hover svg, .icon:focus-visible svg { animation: hop .36s steps(2) infinite alternate; }
+  .radio.playing > svg { animation: hop .5s steps(2) infinite alternate; }
+}
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-3px); } }
