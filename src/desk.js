@@ -163,8 +163,9 @@ playBtn.addEventListener('click', () => {
   if (!audio.src) return playNext();
   if (audio.paused) audio.play(); else audio.pause();
 });
-audio.addEventListener('play', () => { playBtn.textContent = 'Pause'; });
-audio.addEventListener('pause', () => { if (!audio.ended) playBtn.textContent = 'Play'; });
+const radioBox = document.querySelector('.radio');
+audio.addEventListener('play', () => { playBtn.textContent = 'Pause'; radioBox.classList.add('playing'); });
+audio.addEventListener('pause', () => { radioBox.classList.remove('playing'); if (!audio.ended) playBtn.textContent = 'Play'; });
 audio.addEventListener('ended', playNext);
 audio.addEventListener('error', () => { if (audio.src) { four = null; show(); playBtn.textContent = 'Play'; } });
 

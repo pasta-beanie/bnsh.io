@@ -92,3 +92,20 @@ h1 { margin: 0 0 24px; font: 500 clamp(32px, 6vw, 54px)/1.08 'IBM Plex Mono', mo
   .alert h2 { font-size: 22px; }
   .radio-btns { margin-left: 0; }
 }
+
+/* Pixel life: the critter walks along the bottom of the screen, over the windows like an old desk pet.
+   It ignores the pointer for clicks, so it never blocks a link. */
+.critter { position: fixed; left: 0; bottom: 4px; z-index: 6; pointer-events: none; color: var(--ink); line-height: 0; transform-origin: 18px 50%; }
+.critter span { display: block; }
+.critter span[hidden] { display: none; }
+.critter .zz { position: absolute; left: 30px; top: -14px; font: 700 12px/1 'IBM Plex Mono', monospace; opacity: 0; }
+.critter.asleep .zz { opacity: 1; animation: zz 1.5s steps(3) infinite; }
+.critter.still .zz { animation: none; }
+@keyframes zz { from { transform: translate(0, 0); } to { transform: translate(6px, -9px); } }
+
+/* Desktop icons hop on hover, in two pixel steps; the radio icon bobs while a four plays */
+@media (prefers-reduced-motion: no-preference) {
+  .icon:hover svg, .icon:focus-visible svg { animation: hop .36s steps(2) infinite alternate; }
+  .radio.playing > svg { animation: hop .5s steps(2) infinite alternate; }
+}
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-3px); } }
