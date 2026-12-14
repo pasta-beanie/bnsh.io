@@ -81,7 +81,7 @@ h2 {
 .player {
   margin: 22px 0 0;
   padding: 16px 0;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--ink);
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 12px 14px;
@@ -89,13 +89,13 @@ h2 {
 }
 .player #play { min-width: 92px; }
 .now p { margin: 0 0 8px; font-size: .78rem; color: #bbb; font-variant-numeric: tabular-nums; }
-.progress { height: 2px; background: #222; border-radius: 1px; overflow: hidden; }
-.progress span { display: block; height: 100%; width: 0; background: #f3f3f3; }
+.progress { height: 4px; background: var(--paper); border: 1px solid var(--ink); overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); }
 .volume { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font-size: .78rem; color: #bbb; }
 .volume input { width: 100%; accent-color: #f3f3f3; }
 
-.parts { border-top: 1px solid #222; padding-top: 6px; }
-.part { padding: 12px 0; border-bottom: 1px solid #1a1a1a; }
+.parts { border-top: 1px solid var(--ink); padding-top: 6px; }
+.part { padding: 12px 0; border-bottom: 1px solid var(--ink); }
 .part:last-child { border-bottom: 0; }
 .part header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .part h3 { margin: 0; font-size: .75rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; color: #ddd; }
@@ -103,11 +103,11 @@ h2 {
 .part .silent { margin: 6px 0 0; font-size: .75rem; color: #888; line-height: 1.5; }
 .family { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .tree { width: 120px; height: 28px; flex: none; overflow: visible; }
-.tree line { stroke: #555; stroke-width: 1; }
-.tree .node { fill: #000; stroke: #8a8a8a; stroke-width: 1; pointer-events: none; }
-.tree .self { fill: #f3f3f3; stroke: #f3f3f3; }
+.tree line { stroke: var(--ink); stroke-width: 1; }
+.tree .node { fill: var(--paper); stroke: var(--ink); stroke-width: 1; pointer-events: none; }
+.tree .self { fill: var(--ink); stroke: var(--ink); }
 .tree .hit { fill: transparent; cursor: pointer; }
-.tree .on .node { stroke: #f3f3f3; }
+.tree .on .node { fill: var(--ink); }
 .family-label { margin: 0; font-family: ui-monospace, Menlo, monospace; font-size: .7rem; color: #888; line-height: 1.4; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .actions .up, .actions .down { width: 34px; padding: 6px 0; font-size: .9rem; }
@@ -131,11 +131,11 @@ h2 {
 .ears span:first-child { color: #888; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
 .status { min-height: 1.4em; margin: 8px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
 
-.nursery { border-top: 1px solid #222; margin-top: 12px; padding-top: 16px; }
+.nursery { border-top: 1px solid var(--ink); margin-top: 12px; padding-top: 16px; }
 .nursery dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
 .nursery dt { color: #888; font-size: .75rem; }
 .nursery .crowd { margin: 14px 0 0; font-size: .78rem; color: #bbb; line-height: 1.5; }
-.diary { border-top: 1px solid #222; margin-top: 16px; padding-top: 16px; }
+.diary { border-top: 1px solid var(--ink); margin-top: 16px; padding-top: 16px; }
 .diary ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .diary li { font-size: .78rem; color: #bbb; line-height: 1.5; }
 .diary time { font-family: ui-monospace, Menlo, monospace; font-size: .72rem; color: #888; margin-right: 8px; font-variant-numeric: tabular-nums; }

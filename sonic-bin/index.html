@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <script>
+      // Set the theme before anything paints: saved choice first, else dark (this page is dark by default).
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = 'dark';
+        document.documentElement.className = t; })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
     <meta name="description" content="sonic-bin radio: an evolving population of sound organisms, bred around the clock on a Raspberry Pi. Listen, vote and write notes." />
     <title>sonic-bin radio · bnsh.io</title>
     <link rel="stylesheet" href="/src/pager.css" />
@@ -22,18 +27,38 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/mac.css" />
+    <link rel="stylesheet" href="/src/mac-app.css" />
   </head>
-  <body>
+  <body class="app">
+    <a class="skip" href="#panel">Skip to the radio</a>
     <canvas id="scene" aria-hidden="true"></canvas>
 
-    <nav class="top">
-      <a class="brand" href="../"><svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="15"/><circle cx="47" cy="32" r="15"/><circle cx="39.5" cy="45" r="15"/><circle cx="24.5" cy="45" r="15"/><circle cx="17" cy="32" r="15"/><circle cx="24.5" cy="19" r="15"/><circle cx="39.5" cy="19" r="15"/></svg><span>bnsh.io</span></a>
-      <div class="nav-actions">
-        <a class="nav-contact" href="/#contact">Work together</a>
-      </div>
-    </nav>
+    <header class="menubar">
+      <a href="/" class="mb-icon" aria-label="bnsh.io home">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><path d="M9 6V1M6.5 7.5L2 4M11.5 7.5L16 4M7 11.5L3 16M11 11.5L15 16M12 9h5"/></svg>
+      </a>
+      <nav class="mb-links" aria-label="Main">
+        <a href="/" class="brand">bnsh.io</a>
+        <a href="/#work">Work</a>
+        <a href="/sonic-bin/">Radio</a>
+        <a href="/#research">Research</a>
+        <a href="/about/">About</a>
+        <a href="/#contact">Special</a>
+      </nav>
+      <span class="mb-status">
+        <span><span class="live" aria-hidden="true">●</span> on air</span>
+        <time class="clock" id="clock">--:--</time>
+        <button type="button" class="tog" id="theme" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Dark</button>
+      </span>
+    </header>
 
-    <main id="panel">
+    <main id="panel" class="app-win mac-ui">
+      <div class="bar"><span class="cbox"></span><b>sonic-bin radio</b><span class="zbox"></span></div>
+      <div class="app-body">
       <header>
         <p class="eyebrow">05 / GENERATIVE MUSIC</p>
         <h1>sonic-bin <em>radio</em></h1>
@@ -81,6 +106,7 @@
 
       <details class="case-study"><summary>About this project</summary><dl><dt>What</dt><dd>sonic-bin is a cybernetic music experiment. Each organism is a genome that plays all four parts of an ambient piece. Four play together, in one key and one room, and the population evolves: a Raspberry Pi breeds offspring around the clock, a listening model judges every newborn, and votes teach a taste model that steers what survives.</dd><dt>Your part</dt><dd><strong>+</strong> and <strong>−</strong> are a vote each, counted by the Pi's breeder within a second. Notes come to me, privately: I read them when I decide where sonic-bin goes next. One vote per organism each.</dd><dt>How</dt><dd>The Pi renders each four offline (90 seconds after the parts have all come in) and this page plays them one after another with a crossfade. Nothing here is a recording of a person playing: every sound is synthesised by the organisms' genes.</dd><dt>Built with</dt><dd>Python and NumPy on a Raspberry Pi 5, a Cloudflare tunnel, and Web Audio here, with no libraries. <a href="https://github.com/pasta-beanie/sonic-bin">Code ↗</a></dd><dt>Where it sits</dt><dd class="case-sits"><svg class="tern" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 7 7 81h86z"/><circle cx="52.2" cy="69.9" r="7"/></svg><span>Leans technology and art, on a triangle of science, art and technology. <a href="/#work">See the rest of the work</a>.</span></dd></dl></details>
       <nav class="pager" aria-label="More experiments"><a href="../sacred-geometry/" rel="prev">← Flower, Star &amp; Cube</a><a class="pager-all" href="../">All projects</a><a href="../clock/" rel="next">Celestial Clock →</a></nav>
+      </div>
     </main>
 
     <template id="part-row">
@@ -108,5 +134,6 @@
     </template>
 
     <script type="module" src="./main.js"></script>
+    <script type="module" src="/src/mac.js"></script>
   </body>
 </html>

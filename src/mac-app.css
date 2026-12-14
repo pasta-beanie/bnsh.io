@@ -66,3 +66,4 @@ body.doc { background: var(--paper); }
 /* Celestial Clock keeps its own engraved dark palette inside its window */
 .clock-win { width: 100%; }
 .clock-app { padding-bottom: 72px; } /* room above its fixed time bar */
+.mac-ui button.chosen { background: var(--ink) !important; color: var(--paper) !important; opacity: 1; }
