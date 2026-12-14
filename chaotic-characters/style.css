@@ -222,7 +222,6 @@ var { font-style: italic; }
 .how li { margin-bottom: 12px; }
 .how strong { color: #f3f3f3; font-weight: 500; }
 
-footer { margin-top: 80px; color: #8c8c8c; font-size: .72rem; }
 
 @media (max-width: 760px) {
   .generator, .settings { grid-template-columns: 1fr; }
