@@ -53,7 +53,7 @@ body.app .menubar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; }
 .mac-ui .case-study .tern circle { fill: var(--ink); }
 
 @media (pointer: coarse) { .mac-ui button { min-height: 44px; } }
-@media (max-width: 720px) { .app-body { padding: 16px; } }
+@media (max-width: 720px) { .app-body { padding: 16px; } .app-toggle { top: 104px; bottom: auto; } }
 
 /* Scrolling pages: the whole piece in one window on the desk */
 :root:has(body.doc) { background: var(--paper); }
